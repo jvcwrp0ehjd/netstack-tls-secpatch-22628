@@ -1,0 +1,9 @@
+services:
+  task:
+    build: .
+    image: netstack-tls-secpatch-22628:latest
+    network_mode: none
+    cpus: 2
+    mem_limit: 2g
+    working_dir: /workspace
+    command: ["bash", "audit/verify_all.sh"]

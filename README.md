@@ -1,0 +1,93 @@
+# netstack-tls-secpatch-22628
+
+B6 Security Patching benchmark task, network protocol stack, expert
+difficulty, seed 722628. A clean-room Go 1.23 userspace library models
+TLS 1.3 record and handshake invariants (RFC 8446) and HTTP/2 framing
+guards (RFC 9113) in memory. Four coupled vulnerabilities are planted
+in `environment/netproto/`; the candidate patches them without editing
+tests or rubric files.
+
+## Layout
+
+- `task.yaml` and `task.toml`: Harbor task metadata, difficulty expert.
+- `instruction.md`: the four advisories, PoC expectations, diff scope.
+- `Dockerfile` and `docker-compose.yml`: single offline container
+  (golang:1.23-bookworm, Python 3.12, pytest 8.3.4, ruff 0.8.4),
+  network none, 2 CPUs, 2 GB RAM.
+- `environment/netproto/`: `record_layer.go`, `handshake_fsm.go`,
+  `ticket_replay.go`, `h2_framer.go` plus `environment/go.mod`.
+  Zero external Go dependencies.
+- `solution/solve.sh`, `solution/reference.patch`,
+  `solution/alt_impl.patch`: two distinct valid implementations.
+  The reference uses a mutex-guarded ticket map with pruning, a
+  sliding-window reset limiter, and `subtle.ConstantTimeCompare`.
+  The alternative uses `sync.Map` LoadOrStore single-use tickets, a
+  token-bucket reset limiter with per-stream header accounting,
+  table-driven record rules, and `hmac.Equal`.
+- `tests/security_poc_test.go` (10 PoC tests) and
+  `tests/compat_test.go` (11 compatibility tests).
+- `rubric/rubric.json`, `rubric/blocking_criteria.json`,
+  `rubric/evaluate.py`: four pillars (code quality 40, test quality
+  20, edit scope 20, code style 20), blocking threshold 95/100.
+- `trial/`: one recorded model trial with candidate diff, grader
+  output, and rubric score.
+- `audit/`: `verify_all.sh`, per-variant result logs, negative
+  control patches, `rubric_calibration.json`, `compliance_scan.txt`,
+  `spdx_inventory.json`, `repro_hashes.txt`, `SHA256SUMS`.
+- `LICENSE` (MIT) and `LICENSE_AND_PROVENANCE.md` with the AI
+  training and evaluation grant.
+
+## The four fixes
+
+1. Record layer: 16384 byte fragment cap (`ErrRecordOverflow`),
+   plaintext alert after encryption rejected
+   (`ErrUnexpectedMessage`), buffer cleared on rejection.
+2. Handshake: RFC 8446 downgrade sentinels rejected under negotiated
+   TLS 1.3, Finished MAC over the full SHA-256 transcript compared
+   in constant time.
+3. Tickets: single-use 0-RTT redemption safe under concurrency
+   (16 parallel replays give 1 acceptance, 15 rejections) inside a
+   skew-bounded age window.
+4. HTTP/2 framer: header block capped at 65536 bytes and 32
+   CONTINUATION frames, RST_STREAM capped at 100 per 10 seconds,
+   both returning `ErrEnhanceYourCalm` while valid streams stay up.
+
+## Measured before and after
+
+Measured locally with Go 1.23.4 (see `audit/` logs, durations masked
+for byte stability):
+
+- Baseline (nop): 11 passed, 10 failed. Every PoC fails, including
+  16 of 16 parallel ticket replays accepted.
+- Reference patch: 21 passed, 0 failed under `go test -race`.
+- Alternative patch: 21 passed, 0 failed under `go test -race`.
+- Partial fix (record layer only): PoC tests for the other three
+  advisories still fail and the rubric blocking gate stays closed.
+- Disable-H2 control: compatibility tests fail because legal header
+  blocks and resets are rejected.
+- Test-edit control: rubric edit-scope pillar fails and the blocking
+  gate stays closed even though tests pass.
+- gofmt reports no unformatted files and `go vet` reports no
+  warnings for both modules in every variant.
+
+Exact per-variant counts, failed test names, and rubric scores are in
+`audit/nop_result.txt`, `audit/oracle_result.txt`,
+`audit/alt_impl_result.txt`, `audit/partial_fail_result.txt`,
+`audit/disable_h2_result.txt`, `audit/test_edit_result.txt`, and
+`audit/rubric_calibration.json`.
+
+## Reproduce
+
+Without Docker (Go 1.23 and Python 3.12 on PATH):
+
+    bash audit/verify_all.sh
+    cd tests && go test -race -count=1 ./...
+
+With Docker:
+
+    docker compose run --rm task
+
+The delivery sandbox had no Docker daemon, so the Docker and Compose
+path is provided as a reproducible definition and was not executed
+for the audit logs; every log in `audit/` comes from the local Go
+1.23.4 and Python 3.12 runs recorded there.
