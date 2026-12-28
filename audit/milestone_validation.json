@@ -1,0 +1,65 @@
+{
+  "acyclic": true,
+  "checkpoints": {
+    "m1": {
+      "checkpoint_dir": "checkpoints/m1",
+      "exists": true,
+      "script": null
+    },
+    "m2": {
+      "checkpoint_dir": "checkpoints/m2",
+      "exists": true,
+      "script": null
+    },
+    "m3": {
+      "checkpoint_dir": "checkpoints/m3",
+      "exists": true,
+      "script": null
+    },
+    "m4": {
+      "checkpoint_dir": "checkpoints/m4",
+      "exists": true,
+      "script": null
+    }
+  },
+  "cycle_nodes": [],
+  "dag_path": "milestones/DAG.json",
+  "errors": [],
+  "milestone_count": 4,
+  "replay_executed": false,
+  "replay_results": {},
+  "repo_root": ".",
+  "status": "PASS",
+  "topological_order": [
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+  ],
+  "trace": {
+    "errors": [],
+    "path": "milestones/trace.jsonl",
+    "summary": {
+      "event_count": 4,
+      "milestones_covered": [
+        "m1",
+        "m2",
+        "m3",
+        "m4"
+      ],
+      "milestones_uncovered": [],
+      "per_milestone_events": {
+        "m1": 1,
+        "m2": 1,
+        "m3": 1,
+        "m4": 1
+      },
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "total_wait_ms": 0.0
+    },
+    "valid": true,
+    "warnings": []
+  },
+  "warnings": []
+}
