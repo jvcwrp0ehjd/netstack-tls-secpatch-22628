@@ -30,6 +30,9 @@ tests or rubric files.
   (2 fuzz targets with seed corpora).
 - `docs/THREAT_MODEL.md`: attacker moves, invariants, error values,
   and the test map for every advisory and negative control.
+- `docs/RUBRIC_GUIDE.md`: grader instructions, pillar definitions,
+  and the measured calibration table. `SECURITY.md`: scope note for
+  the intentionally vulnerable baseline.
 - `rubric/rubric.json`, `rubric/blocking_criteria.json`,
   `rubric/evaluate.py`: four pillars (code quality 40, test quality
   20, edit scope 20, code style 20), blocking threshold 95/100.
