@@ -140,10 +140,22 @@ index be55187..8c4b128 100644
  	return nil
  }
 diff --git a/environment/netproto/ticket_replay.go b/environment/netproto/ticket_replay.go
-index c291bbb..f4da093 100644
+index c291bbb..fcaeb89 100644
 --- a/environment/netproto/ticket_replay.go
 +++ b/environment/netproto/ticket_replay.go
-@@ -29,15 +29,32 @@ func NewTicketStore() *TicketStore {
+@@ -16,8 +16,9 @@ var (
+ // TicketStore tracks redeemed 0-RTT PSK tickets so each ticket can
+ // be used at most once inside its age window.
+ type TicketStore struct {
+-	mu   sync.Mutex
+-	seen map[string]time.Time
++	mu        sync.Mutex
++	seen      map[string]time.Time
++	lastSweep int
+ }
+ 
+ // NewTicketStore returns an empty ticket store.
+@@ -29,15 +30,36 @@ func NewTicketStore() *TicketStore {
  // at time now. maxAge bounds the ticket age and skew bounds the
  // tolerated clock difference in both directions.
  //
@@ -153,8 +165,9 @@ index c291bbb..f4da093 100644
 +// Fix 3 (0-RTT ticket replay): redemption is serialized under the
 +// store mutex, each ticket ID is recorded on first use and rejected
 +// afterwards, and the ticket age must lie inside the skew-bounded
-+// window [-skew, maxAge+skew]. Expired entries are pruned on each
-+// call so the tracking map stays bounded by live tickets. Sixteen
++// window [-skew, maxAge+skew]. Expired entries are pruned in an
++// amortized sweep once the map passes 4096 entries, so redemption
++// stays O(1) amortized instead of scanning on every call. Sixteen
 +// parallel replays of one ticket therefore yield exactly one
 +// acceptance and fifteen ErrTicketReplay results.
  func (s *TicketStore) Redeem(ticketID string, issuedAt, now time.Time, maxAge, skew time.Duration) error {
@@ -172,9 +185,12 @@ index c291bbb..f4da093 100644
 +	}
 +	s.mu.Lock()
 +	defer s.mu.Unlock()
-+	for id, at := range s.seen {
-+		if now.Sub(at) > maxAge+skew {
-+			delete(s.seen, id)
++	if len(s.seen) > 4096 && len(s.seen) > 2*s.lastSweep {
++		s.lastSweep = len(s.seen)
++		for id, at := range s.seen {
++			if now.Sub(at) > maxAge+skew {
++				delete(s.seen, id)
++			}
 +		}
 +	}
 +	if _, ok := s.seen[ticketID]; ok {

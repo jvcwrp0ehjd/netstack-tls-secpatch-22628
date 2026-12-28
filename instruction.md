@@ -58,10 +58,10 @@ Run the behavior suite from the repository root:
 
     go test -race -count=1 ./tests/
 
-The suite holds 10 security PoC tests and 11 compatibility tests.
-All 21 must pass. The unpatched baseline passes 9 of 21 tests and fails 12:
-all 10 PoC tests plus the full-transcript MAC and ticket
-tracking compatibility tests. Also keep these gates green:
+The suite holds 13 security PoC tests and 14 compatibility tests
+(27 total, plus benchmarks and two fuzz targets). All 27 must
+pass, as must the two fuzz seed corpora (29 checks in the
+verbose run). The unpatched baseline passes 12 and fails 17. Also keep these gates green:
 
     gofmt -l environment tests        (no output)
     go vet ./...                      (no output)

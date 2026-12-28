@@ -40,8 +40,8 @@ def main() -> int:
     handshake = read(target, "environment/netproto/handshake_fsm.go")
     ticket = read(target, "environment/netproto/ticket_replay.go")
     h2 = read(target, "environment/netproto/h2_framer.go")
-    poc = read(target, "tests/security_poc_test.go")
-    compat = read(target, "tests/compat_test.go")
+    poc = read(target, "tests/security_poc_test.go") + read(target, "tests/extra_coverage_test.go")
+    compat = read(target, "tests/compat_test.go") + read(target, "tests/extra_coverage_test.go")
     sources = {"record": record, "handshake": handshake, "ticket": ticket, "h2": h2}
 
     diff_text = ""
@@ -97,8 +97,8 @@ def main() -> int:
     )
 
     # Test quality pillar (20 points).
-    checks["poc_tests_present"] = len(re.findall(r"^func TestPoC", poc, re.M)) >= 10
-    checks["compat_tests_present"] = len(re.findall(r"^func TestCompat", compat, re.M)) >= 11
+    checks["poc_tests_present"] = len(re.findall(r"^func TestPoC", poc, re.M)) >= 13
+    checks["compat_tests_present"] = len(re.findall(r"^func TestCompat", compat, re.M)) >= 14
 
     # Edit scope pillar (20 points). With no diff supplied the tree
     # itself is graded and scope is treated as clean.

@@ -22,6 +22,18 @@ command: go test -race -count=1 -v ./tests/ (durations masked)
 --- PASS: TestCompatFewResetsAccepted (T)
 === RUN   TestCompatResetsAfterWindowAccepted
 --- PASS: TestCompatResetsAfterWindowAccepted (T)
+=== RUN   TestPoCCumulativeRecordOverflowRejected
+--- PASS: TestPoCCumulativeRecordOverflowRejected (T)
+=== RUN   TestPoCMACWrongKeyAndEmptyTranscriptRejected
+--- PASS: TestPoCMACWrongKeyAndEmptyTranscriptRejected (T)
+=== RUN   TestPoCSecondResetBurstInsideWindowRejected
+--- PASS: TestPoCSecondResetBurstInsideWindowRejected (T)
+=== RUN   TestCompatDistinctTicketsBothAccepted
+--- PASS: TestCompatDistinctTicketsBothAccepted (T)
+=== RUN   TestCompatSecondHeaderBlockAfterEndHeadersAccepted
+--- PASS: TestCompatSecondHeaderBlockAfterEndHeadersAccepted (T)
+=== RUN   TestCompatPlaintextHandshakeSequenceAccepted
+--- PASS: TestCompatPlaintextHandshakeSequenceAccepted (T)
 === RUN   TestPoCRecordOverflowRejected
 --- PASS: TestPoCRecordOverflowRejected (T)
 === RUN   TestPoCPlaintextAlertSmugglingRejected
@@ -42,6 +54,24 @@ command: go test -race -count=1 -v ./tests/ (durations masked)
 --- PASS: TestPoCContinuationFrameFloodRejected (T)
 === RUN   TestPoCRapidResetFloodRejected
 --- PASS: TestPoCRapidResetFloodRejected (T)
+=== RUN   FuzzProcessRecord
+=== RUN   FuzzProcessRecord/seed#0
+=== RUN   FuzzProcessRecord/seed#1
+=== RUN   FuzzProcessRecord/seed#2
+=== RUN   FuzzProcessRecord/seed#3
+--- PASS: FuzzProcessRecord (T)
+    --- PASS: FuzzProcessRecord/seed#0 (T)
+    --- PASS: FuzzProcessRecord/seed#1 (T)
+    --- PASS: FuzzProcessRecord/seed#2 (T)
+    --- PASS: FuzzProcessRecord/seed#3 (T)
+=== RUN   FuzzContinuationGuard
+=== RUN   FuzzContinuationGuard/seed#0
+=== RUN   FuzzContinuationGuard/seed#1
+=== RUN   FuzzContinuationGuard/seed#2
+--- PASS: FuzzContinuationGuard (T)
+    --- PASS: FuzzContinuationGuard/seed#0 (T)
+    --- PASS: FuzzContinuationGuard/seed#1 (T)
+    --- PASS: FuzzContinuationGuard/seed#2 (T)
 PASS
 ok example.com/netstack/tests T
 --- rubric/evaluate.py ---

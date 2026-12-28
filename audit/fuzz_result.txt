@@ -1,0 +1,15 @@
+fuzz: reference implementation, Go 1.23.4, local sandbox, measured 2026-12-28
+command: go test -run XXX -fuzz FuzzProcessRecord -fuzztime 15s ./tests/
+fuzz: elapsed: 9s, execs: 219418 (24313/sec), new interesting: 0 (total: 4)
+fuzz: elapsed: 12s, execs: 299765 (26782/sec), new interesting: 0 (total: 4)
+fuzz: elapsed: 15s, execs: 368419 (22860/sec), new interesting: 0 (total: 4)
+fuzz: elapsed: 15s, execs: 368419 (0/sec), new interesting: 0 (total: 4)
+PASS
+ok  	example.com/netstack/tests	15.068s
+command: go test -run XXX -fuzz FuzzContinuationGuard -fuzztime 15s ./tests/
+fuzz: elapsed: 9s, execs: 133110 (14154/sec), new interesting: 0 (total: 3)
+fuzz: elapsed: 12s, execs: 175663 (14183/sec), new interesting: 0 (total: 3)
+fuzz: elapsed: 15s, execs: 221021 (15119/sec), new interesting: 0 (total: 3)
+fuzz: elapsed: 15s, execs: 221021 (0/sec), new interesting: 0 (total: 3)
+PASS
+ok  	example.com/netstack/tests	15.022s

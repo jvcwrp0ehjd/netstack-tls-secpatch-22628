@@ -1,12 +1,12 @@
 variant: nop
 patch: audit/negatives/empty.patch
 patch_apply_exit: 0
-gofmt_unformatted_files: none
+gofmt_unformatted_files: tests/extra_coverage_test.go
 go_vet_exit: 0
 go_test_race_exit: 1
-tests_passed: 9
-tests_failed: 12
-failed_tests: TestCompatFullTranscriptMACAccepted,TestCompatFreshTicketAcceptedOnce,TestPoCRecordOverflowRejected,TestPoCPlaintextAlertSmugglingRejected,TestPoCDowngradeSentinelRejected,TestPoCPartialTranscriptMACRejected,TestPoCTicketReplaySequentialRejected,TestPoCTicketReplayConcurrentExactlyOneAccept,TestPoCTicketAgeWindowEnforced,TestPoCContinuationFloodRejected,TestPoCContinuationFrameFloodRejected,TestPoCRapidResetFloodRejected
+tests_passed: 12
+tests_failed: 17
+failed_tests: TestCompatFullTranscriptMACAccepted,TestCompatFreshTicketAcceptedOnce,TestPoCCumulativeRecordOverflowRejected,TestPoCSecondResetBurstInsideWindowRejected,TestCompatDistinctTicketsBothAccepted,TestPoCRecordOverflowRejected,TestPoCPlaintextAlertSmugglingRejected,TestPoCDowngradeSentinelRejected,TestPoCPartialTranscriptMACRejected,TestPoCTicketReplaySequentialRejected,TestPoCTicketReplayConcurrentExactlyOneAccept,TestPoCTicketAgeWindowEnforced,TestPoCContinuationFloodRejected,TestPoCContinuationFrameFloodRejected,TestPoCRapidResetFloodRejected,FuzzProcessRecord,FuzzContinuationGuard
 rubric_score: 65
 rubric_blocking_passed: false
 --- go test -race -v output (durations masked) ---
@@ -34,6 +34,21 @@ rubric_blocking_passed: false
 --- PASS: TestCompatFewResetsAccepted (T)
 === RUN   TestCompatResetsAfterWindowAccepted
 --- PASS: TestCompatResetsAfterWindowAccepted (T)
+=== RUN   TestPoCCumulativeRecordOverflowRejected
+    extra_coverage_test.go:18: cumulative overflow: got err=<nil>, want ErrRecordOverflow
+--- FAIL: TestPoCCumulativeRecordOverflowRejected (T)
+=== RUN   TestPoCMACWrongKeyAndEmptyTranscriptRejected
+--- PASS: TestPoCMACWrongKeyAndEmptyTranscriptRejected (T)
+=== RUN   TestPoCSecondResetBurstInsideWindowRejected
+    extra_coverage_test.go:51: reset past budget inside window: got err=<nil>, want ErrEnhanceYourCalm
+--- FAIL: TestPoCSecondResetBurstInsideWindowRejected (T)
+=== RUN   TestCompatDistinctTicketsBothAccepted
+    extra_coverage_test.go:65: seen count=0, want 3
+--- FAIL: TestCompatDistinctTicketsBothAccepted (T)
+=== RUN   TestCompatSecondHeaderBlockAfterEndHeadersAccepted
+--- PASS: TestCompatSecondHeaderBlockAfterEndHeadersAccepted (T)
+=== RUN   TestCompatPlaintextHandshakeSequenceAccepted
+--- PASS: TestCompatPlaintextHandshakeSequenceAccepted (T)
 === RUN   TestPoCRecordOverflowRejected
     security_poc_test.go:30: oversized fragment: got err=<nil>, want ErrRecordOverflow
 --- FAIL: TestPoCRecordOverflowRejected (T)
@@ -64,6 +79,27 @@ rubric_blocking_passed: false
 === RUN   TestPoCRapidResetFloodRejected
     security_poc_test.go:176: rapid reset flood: got err=<nil>, want ErrEnhanceYourCalm
 --- FAIL: TestPoCRapidResetFloodRejected (T)
+=== RUN   FuzzProcessRecord
+=== RUN   FuzzProcessRecord/seed#0
+=== RUN   FuzzProcessRecord/seed#1
+=== RUN   FuzzProcessRecord/seed#2
+    fuzz_test.go:31: buffer grew to 65536 bytes, cap is 16384
+=== RUN   FuzzProcessRecord/seed#3
+--- FAIL: FuzzProcessRecord (T)
+    --- PASS: FuzzProcessRecord/seed#0 (T)
+    --- PASS: FuzzProcessRecord/seed#1 (T)
+    --- FAIL: FuzzProcessRecord/seed#2 (T)
+    --- PASS: FuzzProcessRecord/seed#3 (T)
+=== RUN   FuzzContinuationGuard
+=== RUN   FuzzContinuationGuard/seed#0
+    fuzz_test.go:65: accepted 73728 header bytes past cap 65536
+=== RUN   FuzzContinuationGuard/seed#1
+=== RUN   FuzzContinuationGuard/seed#2
+    fuzz_test.go:65: accepted 131072 header bytes past cap 65536
+--- FAIL: FuzzContinuationGuard (T)
+    --- FAIL: FuzzContinuationGuard/seed#0 (T)
+    --- PASS: FuzzContinuationGuard/seed#1 (T)
+    --- FAIL: FuzzContinuationGuard/seed#2 (T)
 FAIL
 FAIL example.com/netstack/tests T
 FAIL

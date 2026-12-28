@@ -92,7 +92,7 @@ calibration = {
     "expectations_met": (
         rows["oracle"]["blocking_passed"] and rows["oracle"]["tests_failed"] == 0
         and rows["alt_impl"]["blocking_passed"] and rows["alt_impl"]["tests_failed"] == 0
-        and not rows["nop"]["blocking_passed"] and rows["nop"]["tests_failed"] == 12
+        and not rows["nop"]["blocking_passed"] and rows["nop"]["tests_failed"] == 17
         and not rows["partial"]["blocking_passed"] and rows["partial"]["tests_failed"] > 0
         and not rows["disable_h2"]["blocking_passed"] and rows["disable_h2"]["tests_failed"] > 0
         and not rows["test_edit"]["blocking_passed"]

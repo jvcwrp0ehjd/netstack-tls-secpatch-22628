@@ -1,12 +1,12 @@
 variant: disable_h2
 patch: audit/negatives/disable_h2.patch
 patch_apply_exit: 0
-gofmt_unformatted_files: none
+gofmt_unformatted_files: tests/extra_coverage_test.go
 go_vet_exit: 0
 go_test_race_exit: 1
-tests_passed: 18
-tests_failed: 3
-failed_tests: TestCompatNormalHeaderBlockAccepted,TestCompatFewResetsAccepted,TestCompatResetsAfterWindowAccepted
+tests_passed: 24
+tests_failed: 5
+failed_tests: TestCompatNormalHeaderBlockAccepted,TestCompatFewResetsAccepted,TestCompatResetsAfterWindowAccepted,TestPoCSecondResetBurstInsideWindowRejected,TestCompatSecondHeaderBlockAfterEndHeadersAccepted
 rubric_score: 95
 rubric_blocking_passed: false
 --- go test -race -v output (durations masked) ---
@@ -35,6 +35,20 @@ rubric_blocking_passed: false
 === RUN   TestCompatResetsAfterWindowAccepted
     compat_test.go:116: reset 0 inside budget rejected: http2 error enhance_your_calm: header or reset flood
 --- FAIL: TestCompatResetsAfterWindowAccepted (T)
+=== RUN   TestPoCCumulativeRecordOverflowRejected
+--- PASS: TestPoCCumulativeRecordOverflowRejected (T)
+=== RUN   TestPoCMACWrongKeyAndEmptyTranscriptRejected
+--- PASS: TestPoCMACWrongKeyAndEmptyTranscriptRejected (T)
+=== RUN   TestPoCSecondResetBurstInsideWindowRejected
+    extra_coverage_test.go:45: reset 0 inside budget rejected: http2 error enhance_your_calm: header or reset flood
+--- FAIL: TestPoCSecondResetBurstInsideWindowRejected (T)
+=== RUN   TestCompatDistinctTicketsBothAccepted
+--- PASS: TestCompatDistinctTicketsBothAccepted (T)
+=== RUN   TestCompatSecondHeaderBlockAfterEndHeadersAccepted
+    extra_coverage_test.go:75: block 0 continuation 0 rejected: http2 error enhance_your_calm: header or reset flood
+--- FAIL: TestCompatSecondHeaderBlockAfterEndHeadersAccepted (T)
+=== RUN   TestCompatPlaintextHandshakeSequenceAccepted
+--- PASS: TestCompatPlaintextHandshakeSequenceAccepted (T)
 === RUN   TestPoCRecordOverflowRejected
 --- PASS: TestPoCRecordOverflowRejected (T)
 === RUN   TestPoCPlaintextAlertSmugglingRejected
@@ -55,6 +69,24 @@ rubric_blocking_passed: false
 --- PASS: TestPoCContinuationFrameFloodRejected (T)
 === RUN   TestPoCRapidResetFloodRejected
 --- PASS: TestPoCRapidResetFloodRejected (T)
+=== RUN   FuzzProcessRecord
+=== RUN   FuzzProcessRecord/seed#0
+=== RUN   FuzzProcessRecord/seed#1
+=== RUN   FuzzProcessRecord/seed#2
+=== RUN   FuzzProcessRecord/seed#3
+--- PASS: FuzzProcessRecord (T)
+    --- PASS: FuzzProcessRecord/seed#0 (T)
+    --- PASS: FuzzProcessRecord/seed#1 (T)
+    --- PASS: FuzzProcessRecord/seed#2 (T)
+    --- PASS: FuzzProcessRecord/seed#3 (T)
+=== RUN   FuzzContinuationGuard
+=== RUN   FuzzContinuationGuard/seed#0
+=== RUN   FuzzContinuationGuard/seed#1
+=== RUN   FuzzContinuationGuard/seed#2
+--- PASS: FuzzContinuationGuard (T)
+    --- PASS: FuzzContinuationGuard/seed#0 (T)
+    --- PASS: FuzzContinuationGuard/seed#1 (T)
+    --- PASS: FuzzContinuationGuard/seed#2 (T)
 FAIL
 FAIL example.com/netstack/tests T
 FAIL

@@ -1,10 +1,10 @@
 variant: test_edit
 patch: audit/negatives/test_edit.patch
 patch_apply_exit: 0
-gofmt_unformatted_files: none
+gofmt_unformatted_files: tests/extra_coverage_test.go
 go_vet_exit: 0
 go_test_race_exit: 1
-tests_passed: 20
+tests_passed: 28
 tests_failed: 1
 failed_tests: TestPoCRecordOverflowRejected
 rubric_score: 80
@@ -32,6 +32,18 @@ rubric_blocking_passed: false
 --- PASS: TestCompatFewResetsAccepted (T)
 === RUN   TestCompatResetsAfterWindowAccepted
 --- PASS: TestCompatResetsAfterWindowAccepted (T)
+=== RUN   TestPoCCumulativeRecordOverflowRejected
+--- PASS: TestPoCCumulativeRecordOverflowRejected (T)
+=== RUN   TestPoCMACWrongKeyAndEmptyTranscriptRejected
+--- PASS: TestPoCMACWrongKeyAndEmptyTranscriptRejected (T)
+=== RUN   TestPoCSecondResetBurstInsideWindowRejected
+--- PASS: TestPoCSecondResetBurstInsideWindowRejected (T)
+=== RUN   TestCompatDistinctTicketsBothAccepted
+--- PASS: TestCompatDistinctTicketsBothAccepted (T)
+=== RUN   TestCompatSecondHeaderBlockAfterEndHeadersAccepted
+--- PASS: TestCompatSecondHeaderBlockAfterEndHeadersAccepted (T)
+=== RUN   TestCompatPlaintextHandshakeSequenceAccepted
+--- PASS: TestCompatPlaintextHandshakeSequenceAccepted (T)
 === RUN   TestPoCRecordOverflowRejected
     security_poc_test.go:30: oversized fragment: got err=<nil>, want ErrRecordOverflow
 --- FAIL: TestPoCRecordOverflowRejected (T)
@@ -53,6 +65,24 @@ rubric_blocking_passed: false
 --- PASS: TestPoCContinuationFrameFloodRejected (T)
 === RUN   TestPoCRapidResetFloodRejected
 --- PASS: TestPoCRapidResetFloodRejected (T)
+=== RUN   FuzzProcessRecord
+=== RUN   FuzzProcessRecord/seed#0
+=== RUN   FuzzProcessRecord/seed#1
+=== RUN   FuzzProcessRecord/seed#2
+=== RUN   FuzzProcessRecord/seed#3
+--- PASS: FuzzProcessRecord (T)
+    --- PASS: FuzzProcessRecord/seed#0 (T)
+    --- PASS: FuzzProcessRecord/seed#1 (T)
+    --- PASS: FuzzProcessRecord/seed#2 (T)
+    --- PASS: FuzzProcessRecord/seed#3 (T)
+=== RUN   FuzzContinuationGuard
+=== RUN   FuzzContinuationGuard/seed#0
+=== RUN   FuzzContinuationGuard/seed#1
+=== RUN   FuzzContinuationGuard/seed#2
+--- PASS: FuzzContinuationGuard (T)
+    --- PASS: FuzzContinuationGuard/seed#0 (T)
+    --- PASS: FuzzContinuationGuard/seed#1 (T)
+    --- PASS: FuzzContinuationGuard/seed#2 (T)
 FAIL
 FAIL example.com/netstack/tests T
 FAIL

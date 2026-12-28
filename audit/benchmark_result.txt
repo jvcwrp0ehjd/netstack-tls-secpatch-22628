@@ -1,0 +1,12 @@
+benchmarks: reference implementation, Go 1.23.4, local sandbox, measured 2026-12-28
+command: go test -run XXX -bench . -benchtime 100000x ./tests/
+goos: linux
+goarch: amd64
+pkg: example.com/netstack/tests
+cpu: AMD EPYC 9D25 126-Core Processor               
+BenchmarkProcessRecord16KiB-4   	  100000	      3573 ns/op	4586.11 MB/s
+BenchmarkVerifyFinishedMAC-4    	  100000	      3598 ns/op
+BenchmarkTicketRedeem-4         	  100000	       593.9 ns/op
+BenchmarkContinuationGuard-4    	  100000	        36.77 ns/op
+PASS
+ok  	example.com/netstack/tests	0.791s

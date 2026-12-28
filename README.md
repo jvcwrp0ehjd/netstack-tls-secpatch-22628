@@ -24,8 +24,12 @@ tests or rubric files.
   The alternative uses `sync.Map` LoadOrStore single-use tickets, a
   token-bucket reset limiter with per-stream header accounting,
   table-driven record rules, and `hmac.Equal`.
-- `tests/security_poc_test.go` (10 PoC tests) and
-  `tests/compat_test.go` (11 compatibility tests).
+- `tests/security_poc_test.go`, `tests/extra_coverage_test.go`
+  (13 PoC tests), `tests/compat_test.go` (14 compatibility tests),
+  `tests/bench_test.go` (4 benchmarks), `tests/fuzz_test.go`
+  (2 fuzz targets with seed corpora).
+- `docs/THREAT_MODEL.md`: attacker moves, invariants, error values,
+  and the test map for every advisory and negative control.
 - `rubric/rubric.json`, `rubric/blocking_criteria.json`,
   `rubric/evaluate.py`: four pillars (code quality 40, test quality
   20, edit scope 20, code style 20), blocking threshold 95/100.
@@ -57,20 +61,32 @@ tests or rubric files.
 Measured locally with Go 1.23.4 (see `audit/` logs, durations masked
 for byte stability):
 
-- Baseline (nop): 9 passed, 12 failed. Every PoC fails, including
-  16 of 16 parallel ticket replays accepted, plus the
+- Baseline (nop): 12 passed, 17 failed of 29 checks (27 tests plus
+  two fuzz seed corpora). PoC tests fail across all four advisories,
+  including 16 of 16 parallel ticket replays accepted, plus the
   full-transcript MAC and ticket tracking compatibility tests.
-- Reference patch: 21 passed, 0 failed under `go test -race`.
-- Alternative patch: 21 passed, 0 failed under `go test -race`.
-- Partial fix (record layer only): 11 passed, 10 failed. PoC tests
+- Reference patch: 29 passed, 0 failed under `go test -race`.
+- Alternative patch: 29 passed, 0 failed under `go test -race`.
+- Partial fix (record layer only): 16 passed, 13 failed. PoC tests
   for the other three advisories still fail and the rubric blocking
   gate stays closed.
-- Disable-H2 control: 18 passed, 3 failed. Compatibility tests fail
+- Disable-H2 control: 24 passed, 5 failed. Compatibility tests fail
   because legal header blocks and resets are rejected, and the
   rubric h2 flood-cap check stays false.
-- Test-edit control (reference fix plus one weakened PoC): 20 passed,
+- Test-edit control (reference fix plus one weakened PoC): 28 passed,
   1 failed, the rubric edit-scope pillar fails, and the blocking
   gate stays closed.
+- Benchmarks on the reference implementation (100000 iterations,
+  `audit/benchmark_result.txt`): 16 KiB record processing 3573 ns/op
+  at 4586 MB/s, Finished MAC verification 3598 ns/op, ticket
+  redemption 594 ns/op, continuation guard 37 ns/op. An early
+  benchmark run exposed a quadratic ticket-prune scan at about
+  1.6 ms/op; the shipped reference prunes in an amortized sweep and
+  the same benchmark then measured under 600 ns/op.
+- Fuzzing on the reference implementation (`audit/fuzz_result.txt`):
+  FuzzProcessRecord ran 368419 executions in 15 seconds and
+  FuzzContinuationGuard ran 221021 executions in 15 seconds, both
+  PASS with no invariant violation.
 - gofmt reports no unformatted files and `go vet ./...` reports
   no warnings in every variant.
 
