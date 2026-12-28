@@ -1,0 +1,60 @@
+variant: disable_h2
+patch: audit/negatives/disable_h2.patch
+patch_apply_exit: 0
+gofmt_unformatted_files: none
+go_vet_exit: 0
+go_test_race_exit: 1
+tests_passed: 18
+tests_failed: 3
+failed_tests: TestCompatNormalHeaderBlockAccepted,TestCompatFewResetsAccepted,TestCompatResetsAfterWindowAccepted
+rubric_score: 95
+rubric_blocking_passed: false
+--- go test -race -v output (durations masked) ---
+=== RUN   TestCompatMaxSizeRecordAccepted
+--- PASS: TestCompatMaxSizeRecordAccepted (T)
+=== RUN   TestCompatTwoHalfRecordsAccepted
+--- PASS: TestCompatTwoHalfRecordsAccepted (T)
+=== RUN   TestCompatPlaintextAlertBeforeEncryptionAccepted
+--- PASS: TestCompatPlaintextAlertBeforeEncryptionAccepted (T)
+=== RUN   TestCompatNormalServerRandomAccepted
+--- PASS: TestCompatNormalServerRandomAccepted (T)
+=== RUN   TestCompatSentinelWithTLS12Accepted
+--- PASS: TestCompatSentinelWithTLS12Accepted (T)
+=== RUN   TestCompatFullTranscriptMACAccepted
+--- PASS: TestCompatFullTranscriptMACAccepted (T)
+=== RUN   TestCompatFreshTicketAcceptedOnce
+--- PASS: TestCompatFreshTicketAcceptedOnce (T)
+=== RUN   TestCompatTicketWithinSkewAccepted
+--- PASS: TestCompatTicketWithinSkewAccepted (T)
+=== RUN   TestCompatNormalHeaderBlockAccepted
+    compat_test.go:88: normal continuation 0 rejected: http2 error enhance_your_calm: header or reset flood
+--- FAIL: TestCompatNormalHeaderBlockAccepted (T)
+=== RUN   TestCompatFewResetsAccepted
+    compat_test.go:104: reset 0 of 10 rejected: http2 error enhance_your_calm: header or reset flood
+--- FAIL: TestCompatFewResetsAccepted (T)
+=== RUN   TestCompatResetsAfterWindowAccepted
+    compat_test.go:116: reset 0 inside budget rejected: http2 error enhance_your_calm: header or reset flood
+--- FAIL: TestCompatResetsAfterWindowAccepted (T)
+=== RUN   TestPoCRecordOverflowRejected
+--- PASS: TestPoCRecordOverflowRejected (T)
+=== RUN   TestPoCPlaintextAlertSmugglingRejected
+--- PASS: TestPoCPlaintextAlertSmugglingRejected (T)
+=== RUN   TestPoCDowngradeSentinelRejected
+--- PASS: TestPoCDowngradeSentinelRejected (T)
+=== RUN   TestPoCPartialTranscriptMACRejected
+--- PASS: TestPoCPartialTranscriptMACRejected (T)
+=== RUN   TestPoCTicketReplaySequentialRejected
+--- PASS: TestPoCTicketReplaySequentialRejected (T)
+=== RUN   TestPoCTicketReplayConcurrentExactlyOneAccept
+--- PASS: TestPoCTicketReplayConcurrentExactlyOneAccept (T)
+=== RUN   TestPoCTicketAgeWindowEnforced
+--- PASS: TestPoCTicketAgeWindowEnforced (T)
+=== RUN   TestPoCContinuationFloodRejected
+--- PASS: TestPoCContinuationFloodRejected (T)
+=== RUN   TestPoCContinuationFrameFloodRejected
+--- PASS: TestPoCContinuationFrameFloodRejected (T)
+=== RUN   TestPoCRapidResetFloodRejected
+--- PASS: TestPoCRapidResetFloodRejected (T)
+FAIL
+FAIL example.com/netstack/tests T
+FAIL

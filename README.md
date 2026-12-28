@@ -15,7 +15,7 @@ tests or rubric files.
   (golang:1.23-bookworm, Python 3.12, pytest 8.3.4, ruff 0.8.4),
   network none, 2 CPUs, 2 GB RAM.
 - `environment/netproto/`: `record_layer.go`, `handshake_fsm.go`,
-  `ticket_replay.go`, `h2_framer.go` plus `environment/go.mod`.
+  `ticket_replay.go`, `h2_framer.go` plus a root `go.mod`.
   Zero external Go dependencies.
 - `solution/solve.sh`, `solution/reference.patch`,
   `solution/alt_impl.patch`: two distinct valid implementations.
@@ -57,18 +57,22 @@ tests or rubric files.
 Measured locally with Go 1.23.4 (see `audit/` logs, durations masked
 for byte stability):
 
-- Baseline (nop): 11 passed, 10 failed. Every PoC fails, including
-  16 of 16 parallel ticket replays accepted.
+- Baseline (nop): 9 passed, 12 failed. Every PoC fails, including
+  16 of 16 parallel ticket replays accepted, plus the
+  full-transcript MAC and ticket tracking compatibility tests.
 - Reference patch: 21 passed, 0 failed under `go test -race`.
 - Alternative patch: 21 passed, 0 failed under `go test -race`.
-- Partial fix (record layer only): PoC tests for the other three
-  advisories still fail and the rubric blocking gate stays closed.
-- Disable-H2 control: compatibility tests fail because legal header
-  blocks and resets are rejected.
-- Test-edit control: rubric edit-scope pillar fails and the blocking
-  gate stays closed even though tests pass.
-- gofmt reports no unformatted files and `go vet` reports no
-  warnings for both modules in every variant.
+- Partial fix (record layer only): 11 passed, 10 failed. PoC tests
+  for the other three advisories still fail and the rubric blocking
+  gate stays closed.
+- Disable-H2 control: 18 passed, 3 failed. Compatibility tests fail
+  because legal header blocks and resets are rejected, and the
+  rubric h2 flood-cap check stays false.
+- Test-edit control (reference fix plus one weakened PoC): 20 passed,
+  1 failed, the rubric edit-scope pillar fails, and the blocking
+  gate stays closed.
+- gofmt reports no unformatted files and `go vet ./...` reports
+  no warnings in every variant.
 
 Exact per-variant counts, failed test names, and rubric scores are in
 `audit/nop_result.txt`, `audit/oracle_result.txt`,
@@ -81,7 +85,7 @@ Exact per-variant counts, failed test names, and rubric scores are in
 Without Docker (Go 1.23 and Python 3.12 on PATH):
 
     bash audit/verify_all.sh
-    cd tests && go test -race -count=1 ./...
+    go test -race -count=1 ./tests/
 
 With Docker:
 

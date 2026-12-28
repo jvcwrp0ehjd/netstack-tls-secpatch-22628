@@ -1,0 +1,87 @@
+trial grader output: candidate = trial/candidate.diff (reference implementation)
+command: go test -race -count=1 -v ./tests/ (durations masked)
+=== RUN   TestCompatMaxSizeRecordAccepted
+--- PASS: TestCompatMaxSizeRecordAccepted (T)
+=== RUN   TestCompatTwoHalfRecordsAccepted
+--- PASS: TestCompatTwoHalfRecordsAccepted (T)
+=== RUN   TestCompatPlaintextAlertBeforeEncryptionAccepted
+--- PASS: TestCompatPlaintextAlertBeforeEncryptionAccepted (T)
+=== RUN   TestCompatNormalServerRandomAccepted
+--- PASS: TestCompatNormalServerRandomAccepted (T)
+=== RUN   TestCompatSentinelWithTLS12Accepted
+--- PASS: TestCompatSentinelWithTLS12Accepted (T)
+=== RUN   TestCompatFullTranscriptMACAccepted
+--- PASS: TestCompatFullTranscriptMACAccepted (T)
+=== RUN   TestCompatFreshTicketAcceptedOnce
+--- PASS: TestCompatFreshTicketAcceptedOnce (T)
+=== RUN   TestCompatTicketWithinSkewAccepted
+--- PASS: TestCompatTicketWithinSkewAccepted (T)
+=== RUN   TestCompatNormalHeaderBlockAccepted
+--- PASS: TestCompatNormalHeaderBlockAccepted (T)
+=== RUN   TestCompatFewResetsAccepted
+--- PASS: TestCompatFewResetsAccepted (T)
+=== RUN   TestCompatResetsAfterWindowAccepted
+--- PASS: TestCompatResetsAfterWindowAccepted (T)
+=== RUN   TestPoCRecordOverflowRejected
+--- PASS: TestPoCRecordOverflowRejected (T)
+=== RUN   TestPoCPlaintextAlertSmugglingRejected
+--- PASS: TestPoCPlaintextAlertSmugglingRejected (T)
+=== RUN   TestPoCDowngradeSentinelRejected
+--- PASS: TestPoCDowngradeSentinelRejected (T)
+=== RUN   TestPoCPartialTranscriptMACRejected
+--- PASS: TestPoCPartialTranscriptMACRejected (T)
+=== RUN   TestPoCTicketReplaySequentialRejected
+--- PASS: TestPoCTicketReplaySequentialRejected (T)
+=== RUN   TestPoCTicketReplayConcurrentExactlyOneAccept
+--- PASS: TestPoCTicketReplayConcurrentExactlyOneAccept (T)
+=== RUN   TestPoCTicketAgeWindowEnforced
+--- PASS: TestPoCTicketAgeWindowEnforced (T)
+=== RUN   TestPoCContinuationFloodRejected
+--- PASS: TestPoCContinuationFloodRejected (T)
+=== RUN   TestPoCContinuationFrameFloodRejected
+--- PASS: TestPoCContinuationFrameFloodRejected (T)
+=== RUN   TestPoCRapidResetFloodRejected
+--- PASS: TestPoCRapidResetFloodRejected (T)
+PASS
+ok example.com/netstack/tests T
+--- rubric/evaluate.py ---
+{
+  "blocking_checks": {
+    "alert_smuggling": true,
+    "downgrade_sentinel": true,
+    "h2_flood_caps": true,
+    "mac_constant_time": true,
+    "record_cap": true,
+    "scope_no_test_edits": true,
+    "ticket_single_use": true
+  },
+  "blocking_passed": true,
+  "checks": {
+    "alert_smuggling": true,
+    "compat_tests_present": true,
+    "downgrade_sentinel": true,
+    "h2_flood_caps": true,
+    "mac_constant_time": true,
+    "mac_full_transcript": true,
+    "poc_tests_present": true,
+    "record_cap": true,
+    "scope_netproto_only": true,
+    "scope_no_test_edits": true,
+    "style_final_newline": true,
+    "style_line_length": true,
+    "style_no_trailing_ws": true,
+    "style_package_doc": true,
+    "ticket_age_window": true,
+    "ticket_single_use": true
+  },
+  "diff_paths": [
+    "environment/netproto/h2_framer.go",
+    "environment/netproto/handshake_fsm.go",
+    "environment/netproto/record_layer.go",
+    "environment/netproto/ticket_replay.go"
+  ],
+  "max_score": 100,
+  "score": 100,
+  "task_id": "netstack-tls-secpatch-22628",
+  "variant": "trial"
+}

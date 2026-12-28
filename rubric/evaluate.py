@@ -87,8 +87,13 @@ def main() -> int:
         and ticket.count("ErrTicketExpired") >= 2
     )
     checks["h2_flood_caps"] = (
-        "MaxHeaderBlockBytes" in h2 and "MaxContinuationFrames" in h2
-        and "MaxResetsPerWindow" in h2 and h2.count("ErrEnhanceYourCalm") >= 3
+        ("headerBytes+len(fragment) > MaxHeaderBlockBytes" in h2
+         or "block.bytes+len(fragment) > MaxHeaderBlockBytes" in h2)
+        and ("contFrames+1 > MaxContinuationFrames" in h2
+             or "block.frames+1 > MaxContinuationFrames" in h2)
+        and ("len(f.resets)+1 > MaxResetsPerWindow" in h2
+             or "f.tokens < 1" in h2)
+        and h2.count("ErrEnhanceYourCalm") >= 3
     )
 
     # Test quality pillar (20 points).

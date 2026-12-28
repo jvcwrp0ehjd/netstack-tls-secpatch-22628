@@ -12,7 +12,6 @@ ENV GOFLAGS=-mod=mod \
     GOPROXY=off \
     CGO_ENABLED=1
 
-RUN cd environment && go vet ./... \
- && cd ../tests && go vet ./...
+RUN go vet ./...
 
 CMD ["bash", "audit/verify_all.sh"]

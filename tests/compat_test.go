@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"example.com/netstack/netproto"
+	"example.com/netstack/environment/netproto"
 )
 
 func TestCompatMaxSizeRecordAccepted(t *testing.T) {

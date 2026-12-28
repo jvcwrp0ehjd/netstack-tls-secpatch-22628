@@ -25,7 +25,7 @@ alt_patch = "solution/alt_impl.patch"
 [tests]
 poc = "tests/security_poc_test.go"
 compat = "tests/compat_test.go"
-command = "cd tests && go test -race -count=1 ./..."
+command = "go test -race -count=1 ./tests/"
 
 [rubric]
 rubric = "rubric/rubric.json"

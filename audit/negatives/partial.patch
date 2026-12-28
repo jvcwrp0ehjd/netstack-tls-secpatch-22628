@@ -1,0 +1,35 @@
+diff --git a/environment/netproto/record_layer.go b/environment/netproto/record_layer.go
+index be55187..8c4b128 100644
+--- a/environment/netproto/record_layer.go
++++ b/environment/netproto/record_layer.go
+@@ -50,13 +50,24 @@ func (r *RecordLayer) Reset() { r.buf = r.buf[:0] }
+ // ProcessRecord accepts one inbound record fragment and appends its
+ // payload to the reassembly buffer.
+ //
+-// Advisory 1 (record overflow and smuggling): this baseline accepts
+-// fragments of any size and accepts plaintext alert records even
+-// after encryption has started, so a peer can exhaust memory with a
+-// single oversized fragment or smuggle a plaintext alert into a
+-// protected stream.
++// Fix 1 (record overflow and smuggling): fragments above the
++// 16384 byte cap are rejected with ErrRecordOverflow, plaintext
++// alert records after encryption starts are rejected with
++// ErrUnexpectedMessage, and the reassembly buffer is cleared on
++// either error so no partial payload survives a rejected record.
+ func (r *RecordLayer) ProcessRecord(contentType byte, fragment []byte) error {
+-	_ = contentType
++	if len(fragment) > MaxFragmentLength {
++		r.Reset()
++		return ErrRecordOverflow
++	}
++	if r.encrypted && contentType == ContentTypeAlert {
++		r.Reset()
++		return ErrUnexpectedMessage
++	}
++	if len(r.buf)+len(fragment) > MaxFragmentLength {
++		r.Reset()
++		return ErrRecordOverflow
++	}
+ 	r.buf = append(r.buf, fragment...)
+ 	return nil
+ }

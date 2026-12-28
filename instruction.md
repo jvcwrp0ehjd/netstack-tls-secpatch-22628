@@ -56,15 +56,15 @@ resets must be accepted again after the window passes.
 
 Run the behavior suite from the repository root:
 
-    cd tests && go test -race -count=1 ./...
+    go test -race -count=1 ./tests/
 
 The suite holds 10 security PoC tests and 11 compatibility tests.
-All 21 must pass. The unpatched baseline passes the 11 compatibility
-tests and fails all 10 PoC tests. Also keep these gates green:
+All 21 must pass. The unpatched baseline passes 9 of 21 tests and fails 12:
+all 10 PoC tests plus the full-transcript MAC and ticket
+tracking compatibility tests. Also keep these gates green:
 
     gofmt -l environment tests        (no output)
-    cd environment && go vet ./...    (no output)
-    cd tests && go vet ./...          (no output)
+    go vet ./...                      (no output)
 
 ## Diff scope rules
 

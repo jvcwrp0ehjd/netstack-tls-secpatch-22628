@@ -25,7 +25,7 @@ solution:
 tests:
   poc: tests/security_poc_test.go
   compat: tests/compat_test.go
-  command: "cd tests && go test -race -count=1 ./..."
+  command: "go test -race -count=1 ./tests/"
 rubric:
   rubric: rubric/rubric.json
   blocking_criteria: rubric/blocking_criteria.json

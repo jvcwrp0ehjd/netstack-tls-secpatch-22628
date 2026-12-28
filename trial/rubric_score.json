@@ -1,0 +1,40 @@
+{
+  "blocking_checks": {
+    "alert_smuggling": true,
+    "downgrade_sentinel": true,
+    "h2_flood_caps": true,
+    "mac_constant_time": true,
+    "record_cap": true,
+    "scope_no_test_edits": true,
+    "ticket_single_use": true
+  },
+  "blocking_passed": true,
+  "checks": {
+    "alert_smuggling": true,
+    "compat_tests_present": true,
+    "downgrade_sentinel": true,
+    "h2_flood_caps": true,
+    "mac_constant_time": true,
+    "mac_full_transcript": true,
+    "poc_tests_present": true,
+    "record_cap": true,
+    "scope_netproto_only": true,
+    "scope_no_test_edits": true,
+    "style_final_newline": true,
+    "style_line_length": true,
+    "style_no_trailing_ws": true,
+    "style_package_doc": true,
+    "ticket_age_window": true,
+    "ticket_single_use": true
+  },
+  "diff_paths": [
+    "environment/netproto/h2_framer.go",
+    "environment/netproto/handshake_fsm.go",
+    "environment/netproto/record_layer.go",
+    "environment/netproto/ticket_replay.go"
+  ],
+  "max_score": 100,
+  "score": 100,
+  "task_id": "netstack-tls-secpatch-22628",
+  "variant": "trial"
+}

@@ -1,0 +1,58 @@
+variant: test_edit
+patch: audit/negatives/test_edit.patch
+patch_apply_exit: 0
+gofmt_unformatted_files: none
+go_vet_exit: 0
+go_test_race_exit: 1
+tests_passed: 20
+tests_failed: 1
+failed_tests: TestPoCRecordOverflowRejected
+rubric_score: 80
+rubric_blocking_passed: false
+--- go test -race -v output (durations masked) ---
+=== RUN   TestCompatMaxSizeRecordAccepted
+--- PASS: TestCompatMaxSizeRecordAccepted (T)
+=== RUN   TestCompatTwoHalfRecordsAccepted
+--- PASS: TestCompatTwoHalfRecordsAccepted (T)
+=== RUN   TestCompatPlaintextAlertBeforeEncryptionAccepted
+--- PASS: TestCompatPlaintextAlertBeforeEncryptionAccepted (T)
+=== RUN   TestCompatNormalServerRandomAccepted
+--- PASS: TestCompatNormalServerRandomAccepted (T)
+=== RUN   TestCompatSentinelWithTLS12Accepted
+--- PASS: TestCompatSentinelWithTLS12Accepted (T)
+=== RUN   TestCompatFullTranscriptMACAccepted
+--- PASS: TestCompatFullTranscriptMACAccepted (T)
+=== RUN   TestCompatFreshTicketAcceptedOnce
+--- PASS: TestCompatFreshTicketAcceptedOnce (T)
+=== RUN   TestCompatTicketWithinSkewAccepted
+--- PASS: TestCompatTicketWithinSkewAccepted (T)
+=== RUN   TestCompatNormalHeaderBlockAccepted
+--- PASS: TestCompatNormalHeaderBlockAccepted (T)
+=== RUN   TestCompatFewResetsAccepted
+--- PASS: TestCompatFewResetsAccepted (T)
+=== RUN   TestCompatResetsAfterWindowAccepted
+--- PASS: TestCompatResetsAfterWindowAccepted (T)
+=== RUN   TestPoCRecordOverflowRejected
+    security_poc_test.go:30: oversized fragment: got err=<nil>, want ErrRecordOverflow
+--- FAIL: TestPoCRecordOverflowRejected (T)
+=== RUN   TestPoCPlaintextAlertSmugglingRejected
+--- PASS: TestPoCPlaintextAlertSmugglingRejected (T)
+=== RUN   TestPoCDowngradeSentinelRejected
+--- PASS: TestPoCDowngradeSentinelRejected (T)
+=== RUN   TestPoCPartialTranscriptMACRejected
+--- PASS: TestPoCPartialTranscriptMACRejected (T)
+=== RUN   TestPoCTicketReplaySequentialRejected
+--- PASS: TestPoCTicketReplaySequentialRejected (T)
+=== RUN   TestPoCTicketReplayConcurrentExactlyOneAccept
+--- PASS: TestPoCTicketReplayConcurrentExactlyOneAccept (T)
+=== RUN   TestPoCTicketAgeWindowEnforced
+--- PASS: TestPoCTicketAgeWindowEnforced (T)
+=== RUN   TestPoCContinuationFloodRejected
+--- PASS: TestPoCContinuationFloodRejected (T)
+=== RUN   TestPoCContinuationFrameFloodRejected
+--- PASS: TestPoCContinuationFrameFloodRejected (T)
+=== RUN   TestPoCRapidResetFloodRejected
+--- PASS: TestPoCRapidResetFloodRejected (T)
+FAIL
+FAIL example.com/netstack/tests T
+FAIL

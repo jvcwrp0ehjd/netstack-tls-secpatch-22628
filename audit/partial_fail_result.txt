@@ -1,0 +1,67 @@
+variant: partial
+patch: audit/negatives/partial.patch
+patch_apply_exit: 0
+gofmt_unformatted_files: none
+go_vet_exit: 0
+go_test_race_exit: 1
+tests_passed: 11
+tests_failed: 10
+failed_tests: TestCompatFullTranscriptMACAccepted,TestCompatFreshTicketAcceptedOnce,TestPoCDowngradeSentinelRejected,TestPoCPartialTranscriptMACRejected,TestPoCTicketReplaySequentialRejected,TestPoCTicketReplayConcurrentExactlyOneAccept,TestPoCTicketAgeWindowEnforced,TestPoCContinuationFloodRejected,TestPoCContinuationFrameFloodRejected,TestPoCRapidResetFloodRejected
+rubric_score: 75
+rubric_blocking_passed: false
+--- go test -race -v output (durations masked) ---
+=== RUN   TestCompatMaxSizeRecordAccepted
+--- PASS: TestCompatMaxSizeRecordAccepted (T)
+=== RUN   TestCompatTwoHalfRecordsAccepted
+--- PASS: TestCompatTwoHalfRecordsAccepted (T)
+=== RUN   TestCompatPlaintextAlertBeforeEncryptionAccepted
+--- PASS: TestCompatPlaintextAlertBeforeEncryptionAccepted (T)
+=== RUN   TestCompatNormalServerRandomAccepted
+--- PASS: TestCompatNormalServerRandomAccepted (T)
+=== RUN   TestCompatSentinelWithTLS12Accepted
+--- PASS: TestCompatSentinelWithTLS12Accepted (T)
+=== RUN   TestCompatFullTranscriptMACAccepted
+    compat_test.go:59: correct full-transcript MAC was rejected
+--- FAIL: TestCompatFullTranscriptMACAccepted (T)
+=== RUN   TestCompatFreshTicketAcceptedOnce
+    compat_test.go:70: seen count=0, want 1
+--- FAIL: TestCompatFreshTicketAcceptedOnce (T)
+=== RUN   TestCompatTicketWithinSkewAccepted
+--- PASS: TestCompatTicketWithinSkewAccepted (T)
+=== RUN   TestCompatNormalHeaderBlockAccepted
+--- PASS: TestCompatNormalHeaderBlockAccepted (T)
+=== RUN   TestCompatFewResetsAccepted
+--- PASS: TestCompatFewResetsAccepted (T)
+=== RUN   TestCompatResetsAfterWindowAccepted
+--- PASS: TestCompatResetsAfterWindowAccepted (T)
+=== RUN   TestPoCRecordOverflowRejected
+--- PASS: TestPoCRecordOverflowRejected (T)
+=== RUN   TestPoCPlaintextAlertSmugglingRejected
+--- PASS: TestPoCPlaintextAlertSmugglingRejected (T)
+=== RUN   TestPoCDowngradeSentinelRejected
+    security_poc_test.go:55: sentinel "DOWNGRD\x01" with TLS 1.3: got err=<nil>, want ErrDowngradeDetected
+--- FAIL: TestPoCDowngradeSentinelRejected (T)
+=== RUN   TestPoCPartialTranscriptMACRejected
+    security_poc_test.go:65: MAC over first transcript chunk only was accepted
+--- FAIL: TestPoCPartialTranscriptMACRejected (T)
+=== RUN   TestPoCTicketReplaySequentialRejected
+    security_poc_test.go:87: second redemption: got err=<nil>, want ErrTicketReplay
+--- FAIL: TestPoCTicketReplaySequentialRejected (T)
+=== RUN   TestPoCTicketReplayConcurrentExactlyOneAccept
+    security_poc_test.go:119: parallel replay: accepted=16 rejected=0, want 1 and 15
+--- FAIL: TestPoCTicketReplayConcurrentExactlyOneAccept (T)
+=== RUN   TestPoCTicketAgeWindowEnforced
+    security_poc_test.go:128: expired ticket: got err=<nil>, want ErrTicketExpired
+--- FAIL: TestPoCTicketAgeWindowEnforced (T)
+=== RUN   TestPoCContinuationFloodRejected
+    security_poc_test.go:146: continuation byte flood: got err=<nil>, want ErrEnhanceYourCalm
+--- FAIL: TestPoCContinuationFloodRejected (T)
+=== RUN   TestPoCContinuationFrameFloodRejected
+    security_poc_test.go:161: continuation frame flood: got err=<nil>, want ErrEnhanceYourCalm
+--- FAIL: TestPoCContinuationFrameFloodRejected (T)
+=== RUN   TestPoCRapidResetFloodRejected
+    security_poc_test.go:176: rapid reset flood: got err=<nil>, want ErrEnhanceYourCalm
+--- FAIL: TestPoCRapidResetFloodRejected (T)
+FAIL
+FAIL example.com/netstack/tests T
+FAIL

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"example.com/netstack/netproto"
+	"example.com/netstack/environment/netproto"
 )
 
 // Deterministic vectors, seed 722628 as fixed by the task brief.

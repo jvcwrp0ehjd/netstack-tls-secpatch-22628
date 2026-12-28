@@ -1,0 +1,186 @@
+diff --git a/environment/netproto/h2_framer.go b/environment/netproto/h2_framer.go
+index d77cde0..6f1af09 100644
+--- a/environment/netproto/h2_framer.go
++++ b/environment/netproto/h2_framer.go
+@@ -45,14 +45,15 @@ func (f *H2Framer) StreamActive(id uint32) bool { return f.streams[id] }
+ // ProcessContinuation accepts one CONTINUATION fragment of the
+ // current header block.
+ //
+-// Advisory 4a (CONTINUATION flood): this baseline buffers without
+-// any byte or frame cap, so a peer can grow server memory without
+-// ever ending the header block.
++// Fix 4a (CONTINUATION flood): the reassembled header block is
++// capped at MaxHeaderBlockBytes and MaxContinuationFrames; crossing
++// either cap returns ErrEnhanceYourCalm and resets the block
++// counters while leaving other streams untouched.
+ func (f *H2Framer) ProcessContinuation(streamID uint32, fragment []byte) error {
++	// Negative control: reject every header block outright.
+ 	_ = streamID
+-	f.headerBytes += len(fragment)
+-	f.contFrames++
+-	return nil
++	_ = fragment
++	return ErrEnhanceYourCalm
+ }
+ 
+ // EndHeaders closes the current header block and resets its counters.
+@@ -64,11 +65,13 @@ func (f *H2Framer) EndHeaders(streamID uint32) {
+ 
+ // ProcessReset records one RST_STREAM frame at time now.
+ //
+-// Advisory 4b (rapid reset): this baseline counts resets but never
+-// rejects them, so a peer can churn streams at line rate and
+-// exhaust server state.
++// Fix 4b (rapid reset): resets are tracked in a sliding window of
++// ResetWindow; more than MaxResetsPerWindow inside the window
++// returns ErrEnhanceYourCalm. Streams that were not reset stay
++// active and usable.
+ func (f *H2Framer) ProcessReset(streamID uint32, now time.Time) error {
++	// Negative control: reject every reset outright.
+ 	delete(f.streams, streamID)
+-	f.resets = append(f.resets, now)
+-	return nil
++	_ = now
++	return ErrEnhanceYourCalm
+ }
+diff --git a/environment/netproto/handshake_fsm.go b/environment/netproto/handshake_fsm.go
+index 7868151..9a3d243 100644
+--- a/environment/netproto/handshake_fsm.go
++++ b/environment/netproto/handshake_fsm.go
+@@ -4,6 +4,7 @@ import (
+ 	"bytes"
+ 	"crypto/hmac"
+ 	"crypto/sha256"
++	"crypto/subtle"
+ 	"errors"
+ )
+ 
+@@ -28,12 +29,19 @@ var (
+ // CheckServerRandom validates the server random value against the
+ // negotiated version.
+ //
+-// Advisory 2a (downgrade): this baseline ignores the downgrade
+-// sentinels entirely, so an active attacker can force a weaker
+-// version without detection.
++// Fix 2a (downgrade): when TLS 1.3 was negotiated, either RFC 8446
++// downgrade sentinel in ServerRandom[24:32] means a TLS 1.3 capable
++// server was forced down and the handshake must abort. When an
++// older version was negotiated the sentinel is expected and the
++// check passes.
+ func CheckServerRandom(negotiated uint16, serverRandom [32]byte) error {
+-	_ = negotiated
+-	_ = serverRandom
++	if negotiated != VersionTLS13 {
++		return nil
++	}
++	tail := serverRandom[24:32]
++	if bytes.Equal(tail, sentinelTLS12) || bytes.Equal(tail, sentinelTLS11) {
++		return ErrDowngradeDetected
++	}
+ 	return nil
+ }
+ 
+@@ -55,14 +63,17 @@ func FinishedMAC(key []byte, chunks [][]byte) []byte {
+ 
+ // VerifyFinishedMAC checks a peer Finished MAC.
+ //
+-// Advisory 2b (MAC timing and partial transcript): this baseline
+-// MACs only the first transcript chunk, so later handshake messages
+-// are unauthenticated, and it compares with bytes.Equal, which
+-// returns at the first differing byte and leaks timing.
++// Fix 2b (MAC timing and partial transcript): the MAC covers the
++// full SHA-256 transcript hash over every chunk, and the comparison
++// uses subtle.ConstantTimeCompare with an explicit length check so
++// the result does not leak through timing.
+ func VerifyFinishedMAC(key []byte, chunks [][]byte, provided []byte) bool {
+ 	if len(chunks) == 0 {
+ 		return false
+ 	}
+-	expected := FinishedMAC(key, chunks[:1])
+-	return bytes.Equal(expected, provided)
++	expected := FinishedMAC(key, chunks)
++	if len(provided) != len(expected) {
++		return false
++	}
++	return subtle.ConstantTimeCompare(expected, provided) == 1
+ }
+diff --git a/environment/netproto/record_layer.go b/environment/netproto/record_layer.go
+index be55187..8c4b128 100644
+--- a/environment/netproto/record_layer.go
++++ b/environment/netproto/record_layer.go
+@@ -50,13 +50,24 @@ func (r *RecordLayer) Reset() { r.buf = r.buf[:0] }
+ // ProcessRecord accepts one inbound record fragment and appends its
+ // payload to the reassembly buffer.
+ //
+-// Advisory 1 (record overflow and smuggling): this baseline accepts
+-// fragments of any size and accepts plaintext alert records even
+-// after encryption has started, so a peer can exhaust memory with a
+-// single oversized fragment or smuggle a plaintext alert into a
+-// protected stream.
++// Fix 1 (record overflow and smuggling): fragments above the
++// 16384 byte cap are rejected with ErrRecordOverflow, plaintext
++// alert records after encryption starts are rejected with
++// ErrUnexpectedMessage, and the reassembly buffer is cleared on
++// either error so no partial payload survives a rejected record.
+ func (r *RecordLayer) ProcessRecord(contentType byte, fragment []byte) error {
+-	_ = contentType
++	if len(fragment) > MaxFragmentLength {
++		r.Reset()
++		return ErrRecordOverflow
++	}
++	if r.encrypted && contentType == ContentTypeAlert {
++		r.Reset()
++		return ErrUnexpectedMessage
++	}
++	if len(r.buf)+len(fragment) > MaxFragmentLength {
++		r.Reset()
++		return ErrRecordOverflow
++	}
+ 	r.buf = append(r.buf, fragment...)
+ 	return nil
+ }
+diff --git a/environment/netproto/ticket_replay.go b/environment/netproto/ticket_replay.go
+index c291bbb..f4da093 100644
+--- a/environment/netproto/ticket_replay.go
++++ b/environment/netproto/ticket_replay.go
+@@ -29,15 +29,32 @@ func NewTicketStore() *TicketStore {
+ // at time now. maxAge bounds the ticket age and skew bounds the
+ // tolerated clock difference in both directions.
+ //
+-// Advisory 3 (0-RTT ticket replay): this baseline records nothing
+-// and checks no age bounds, so the same ticket can be replayed on
+-// many concurrent connections and long after issuance.
++// Fix 3 (0-RTT ticket replay): redemption is serialized under the
++// store mutex, each ticket ID is recorded on first use and rejected
++// afterwards, and the ticket age must lie inside the skew-bounded
++// window [-skew, maxAge+skew]. Expired entries are pruned on each
++// call so the tracking map stays bounded by live tickets. Sixteen
++// parallel replays of one ticket therefore yield exactly one
++// acceptance and fifteen ErrTicketReplay results.
+ func (s *TicketStore) Redeem(ticketID string, issuedAt, now time.Time, maxAge, skew time.Duration) error {
+-	_ = ticketID
+-	_ = issuedAt
+-	_ = now
+-	_ = maxAge
+-	_ = skew
++	age := now.Sub(issuedAt)
++	if age < -skew {
++		return ErrTicketFromFuture
++	}
++	if age > maxAge+skew {
++		return ErrTicketExpired
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	for id, at := range s.seen {
++		if now.Sub(at) > maxAge+skew {
++			delete(s.seen, id)
++		}
++	}
++	if _, ok := s.seen[ticketID]; ok {
++		return ErrTicketReplay
++	}
++	s.seen[ticketID] = now
+ 	return nil
+ }
+ 
