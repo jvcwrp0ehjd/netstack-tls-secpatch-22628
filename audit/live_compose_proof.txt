@@ -1,0 +1,42 @@
+# Live Docker Verification Proof (#22628 V3.0.0)
+
+- Static AST Reachability: {'skipped': True, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['solve'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.414
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: dockerfile_build
+- verify_rc: 1
+- tail:
+want ErrEnhanceYourCalm
+--- FAIL: FuzzProcessRecord (0.00s)
+    --- FAIL: FuzzProcessRecord/seed#2 (0.00s)
+        fuzz_test.go:31: buffer grew to 65536 bytes, cap is 16384
+--- FAIL: FuzzContinuationGuard (0.00s)
+    --- FAIL: FuzzContinuationGuard/seed#0 (0.00s)
+        fuzz_test.go:65: accepted 73728 header bytes past cap 65536
+    --- FAIL: FuzzContinuationGuard/seed#2 (0.00s)
+        fuzz_test.go:65: accepted 131072 header bytes past cap 65536
+FAIL
+FAIL	example.com/netstack/tests	0.007s
+FAIL
+
+## Oracle Reference Solution
+- runner: dockerfile_build
+- verify_rc: 0
+- live_pg_proof:
+N/A
+- live_redis_proof:
+N/A
+- tail:
+?   	example.com/netstack/environment/netproto	[no test files]
+ok  	example.com/netstack/tests	0.009s
+
+## Alternative Independent Solution
+- runner: dockerfile_build
+- verify_rc: 0
+- tail:
+?   	example.com/netstack/environment/netproto	[no test files]
+ok  	example.com/netstack/tests	0.009s

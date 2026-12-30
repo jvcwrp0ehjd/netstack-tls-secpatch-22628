@@ -1,0 +1,131 @@
+diff --git a/environment/netproto/connection.go b/environment/netproto/connection.go
+index bb32b84..4ecd06e 100644
+--- a/environment/netproto/connection.go
++++ b/environment/netproto/connection.go
+@@ -255,7 +255,7 @@ func (c *Connection) ProcessFrame(header FrameHeader, payload []byte,
+ 	c.metrics.FrameReceived()
+ 	switch header.Type {
+ 	case FrameContinuation, FrameHeaders:
+-		if err := c.framer.ProcessContinuation(header.StreamID, payload); err != nil {
++		if err := c.framer.processHeaderFragment(header.StreamID, payload, header.Type == FrameContinuation); err != nil {
+ 			return err
+ 		}
+ 		if header.Flags&0x4 != 0 {
+diff --git a/environment/netproto/h2_framer.go b/environment/netproto/h2_framer.go
+index 70ead7d..66405ab 100644
+--- a/environment/netproto/h2_framer.go
++++ b/environment/netproto/h2_framer.go
+@@ -22,18 +22,25 @@ const (
+ // (0xb) sent in a GOAWAY frame when a peer is flooding the framer.
+ var ErrEnhanceYourCalm = errors.New("http2 error enhance_your_calm: header or reset flood")
+ 
++type headerBlockState struct {
++	headerBytes int
++	contFrames  int
++}
++
+ // H2Framer guards one HTTP/2 connection against header-block and
+ // rapid-reset flooding while keeping valid streams usable.
+ type H2Framer struct {
+-	streams     map[uint32]bool
+-	headerBytes int
+-	contFrames  int
+-	resets      []time.Time
++	streams map[uint32]bool
++	blocks  map[uint32]headerBlockState
++	resets  []time.Time
+ }
+ 
+ // NewH2Framer returns a framer with no open streams.
+ func NewH2Framer() *H2Framer {
+-	return &H2Framer{streams: make(map[uint32]bool)}
++	return &H2Framer{
++		streams: make(map[uint32]bool),
++		blocks:  make(map[uint32]headerBlockState),
++	}
+ }
+ 
+ // OpenStream marks a stream as active.
+@@ -42,26 +49,54 @@ func (f *H2Framer) OpenStream(id uint32) { f.streams[id] = true }
+ // StreamActive reports whether a stream is still usable.
+ func (f *H2Framer) StreamActive(id uint32) bool { return f.streams[id] }
+ 
++// processHeaderFragment accounts for bytes from both HEADERS and
++// CONTINUATION frames, counting only the latter toward the frame cap.
++func (f *H2Framer) processHeaderFragment(streamID uint32, fragment []byte, continuation bool) error {
++	block := f.blocks[streamID]
++	if len(fragment) > MaxHeaderBlockBytes-block.headerBytes {
++		return ErrEnhanceYourCalm
++	}
++	if continuation {
++		if block.contFrames >= MaxContinuationFrames {
++			return ErrEnhanceYourCalm
++		}
++		block.contFrames++
++	}
++	block.headerBytes += len(fragment)
++	if f.blocks == nil {
++		f.blocks = make(map[uint32]headerBlockState)
++	}
++	f.blocks[streamID] = block
++	return nil
++}
++
+ // ProcessContinuation accepts one CONTINUATION fragment of the
+ // current header block and accounts it against the header limits.
+ func (f *H2Framer) ProcessContinuation(streamID uint32, fragment []byte) error {
+-	_ = streamID
+-	f.headerBytes += len(fragment)
+-	f.contFrames++
+-	return nil
++	return f.processHeaderFragment(streamID, fragment, true)
+ }
+ 
+ // EndHeaders closes the current header block and resets its counters.
+ func (f *H2Framer) EndHeaders(streamID uint32) {
+-	_ = streamID
+-	f.headerBytes = 0
+-	f.contFrames = 0
++	delete(f.blocks, streamID)
+ }
+ 
+ // ProcessReset records one RST_STREAM frame at time now and
+ // accounts it against the reset rate limit.
+ func (f *H2Framer) ProcessReset(streamID uint32, now time.Time) error {
+-	delete(f.streams, streamID)
++	cutoff := now.Add(-ResetWindow)
++	active := f.resets[:0]
++	for _, reset := range f.resets {
++		if reset.After(cutoff) {
++			active = append(active, reset)
++		}
++	}
++	f.resets = active
++	if len(f.resets) >= MaxResetsPerWindow {
++		return ErrEnhanceYourCalm
++	}
+ 	f.resets = append(f.resets, now)
++	delete(f.streams, streamID)
++	delete(f.blocks, streamID)
+ 	return nil
+ }
+diff --git a/environment/netproto/record_layer.go b/environment/netproto/record_layer.go
+index e8206c6..1650aab 100644
+--- a/environment/netproto/record_layer.go
++++ b/environment/netproto/record_layer.go
+@@ -51,7 +51,14 @@ func (r *RecordLayer) Reset() { r.buf = r.buf[:0] }
+ // payload to the reassembly buffer. Fragment size and alert
+ // handling follow the record rules in the task instruction.
+ func (r *RecordLayer) ProcessRecord(contentType byte, fragment []byte) error {
+-	_ = contentType
++	if len(fragment) > MaxFragmentLength {
++		r.Reset()
++		return ErrRecordOverflow
++	}
++	if r.encrypted && contentType == ContentTypeAlert {
++		r.Reset()
++		return ErrUnexpectedMessage
++	}
+ 	r.buf = append(r.buf, fragment...)
+ 	return nil
+ }
