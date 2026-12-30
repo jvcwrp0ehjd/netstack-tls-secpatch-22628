@@ -27,11 +27,8 @@ func NewTicketStore() *TicketStore {
 
 // Redeem attempts to redeem ticketID issued at issuedAt, evaluated
 // at time now. maxAge bounds the ticket age and skew bounds the
-// tolerated clock difference in both directions.
-//
-// Advisory 3 (0-RTT ticket replay): this baseline records nothing
-// and checks no age bounds, so the same ticket can be replayed on
-// many concurrent connections and long after issuance.
+// tolerated clock difference in both directions. Redemption is
+// safe to call from many goroutines at once.
 func (s *TicketStore) Redeem(ticketID string, issuedAt, now time.Time, maxAge, skew time.Duration) error {
 	_ = ticketID
 	_ = issuedAt

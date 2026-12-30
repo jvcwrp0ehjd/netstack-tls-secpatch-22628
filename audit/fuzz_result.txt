@@ -1,15 +1,19 @@
-fuzz: reference implementation, Go 1.23.4, local sandbox, measured 2026-12-28
-command: go test -run XXX -fuzz FuzzProcessRecord -fuzztime 15s ./tests/
-fuzz: elapsed: 9s, execs: 219418 (24313/sec), new interesting: 0 (total: 4)
-fuzz: elapsed: 12s, execs: 299765 (26782/sec), new interesting: 0 (total: 4)
-fuzz: elapsed: 15s, execs: 368419 (22860/sec), new interesting: 0 (total: 4)
-fuzz: elapsed: 15s, execs: 368419 (0/sec), new interesting: 0 (total: 4)
+fuzz: reference implementation, Go 1.23.12, local sandbox, measured 2026-12-30
+command: go test -run XXX -fuzz FuzzProcessRecord -fuzztime 10s ./tests/
+fuzz: elapsed: 0s, gathering baseline coverage: 0/4 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 4/4 completed, now fuzzing with 4 workers
+fuzz: elapsed: 3s, execs: 67845 (22166/sec), new interesting: 0 (total: 4)
+fuzz: elapsed: 6s, execs: 139684 (23946/sec), new interesting: 0 (total: 4)
+fuzz: elapsed: 9s, execs: 215936 (25416/sec), new interesting: 0 (total: 4)
+fuzz: elapsed: 10s, execs: 239477 (23353/sec), new interesting: 0 (total: 4)
 PASS
-ok  	example.com/netstack/tests	15.068s
-command: go test -run XXX -fuzz FuzzContinuationGuard -fuzztime 15s ./tests/
-fuzz: elapsed: 9s, execs: 133110 (14154/sec), new interesting: 0 (total: 3)
-fuzz: elapsed: 12s, execs: 175663 (14183/sec), new interesting: 0 (total: 3)
-fuzz: elapsed: 15s, execs: 221021 (15119/sec), new interesting: 0 (total: 3)
-fuzz: elapsed: 15s, execs: 221021 (0/sec), new interesting: 0 (total: 3)
+ok  	example.com/netstack/tests	10.073s
+command: go test -run XXX -fuzz FuzzContinuationGuard -fuzztime 10s ./tests/
+fuzz: elapsed: 0s, gathering baseline coverage: 0/3 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 3/3 completed, now fuzzing with 4 workers
+fuzz: elapsed: 3s, execs: 43160 (14289/sec), new interesting: 0 (total: 3)
+fuzz: elapsed: 6s, execs: 81345 (12723/sec), new interesting: 0 (total: 3)
+fuzz: elapsed: 9s, execs: 123592 (14087/sec), new interesting: 0 (total: 3)
+fuzz: elapsed: 10s, execs: 138914 (14716/sec), new interesting: 0 (total: 3)
 PASS
-ok  	example.com/netstack/tests	15.022s
+ok  	example.com/netstack/tests	10.066s

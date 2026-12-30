@@ -1,0 +1,8 @@
+tests/
+solution/
+checkpoints/
+audit/
+milestones/
+rubric/
+docs/
+.git/

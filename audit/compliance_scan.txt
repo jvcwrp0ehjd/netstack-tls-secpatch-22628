@@ -1,7 +1,9 @@
 compliance scan: netstack-tls-secpatch-22628
-files_scanned: 55
+files_scanned: 70
 secret_pattern_hits: 0
 mit_license_present: true
 provenance_present: true
+duplicate_code_files: 0
+banned_punctuation_files: 0
 copyleft_dependencies: 0
 unknown_license_dependencies: 0

@@ -7,14 +7,14 @@
 | Task ID | netstack-tls-secpatch-22628 |
 | Track / category | B6 Security Patching, network protocol stack, expert |
 | Repository | netstack-tls-secpatch-22628 |
-| Delivery date (UTC) | 2026-12-28 |
+| Delivery date (UTC) | 2026-12-30, version 3.0.0 |
 | Contributor | BrambleOps |
 
 ## Originality and provenance
 
 All task specifications, the starting library scaffold, reference and
-alternative solutions, tests, rubric, blocking criteria, trial record,
-and audit scripts in this repository were authored clean-room for this
+alternative solutions, tests, rubric, blocking criteria and
+audit scripts in this repository were authored clean-room for this
 task delivery. Protocol constants and invariants follow the public
 specifications RFC 8446 (TLS 1.3) and RFC 9113 (HTTP/2); no third
 party implementation code was copied. All test vectors are synthetic
@@ -55,10 +55,8 @@ records, or copyleft dependencies.
 | Component | Version | License (SPDX) | Use |
 | --- | --- | --- | --- |
 | Go standard library | 1.23 | BSD-3-Clause | library and tests, zero external Go modules |
-| Python standard library | 3.12 | PSF-2.0 | rubric evaluator and audit scripts |
-| pytest | 8.3.4 | MIT | container test tooling only |
-| ruff | 0.8.4 | MIT | container lint tooling only |
-| golang base image | 1.23-bookworm | BSD-3-Clause and Debian package licenses | container build only |
+| Python standard library | 3.11 or newer | PSF-2.0 | rubric evaluator and audit scripts |
+| golang base image | 1.23.12-bookworm | BSD-3-Clause and Debian package licenses | container build only |
 
 No GPL, AGPL, LGPL, MPL, EPL, or unknown-license dependency is used
 by the delivered code.

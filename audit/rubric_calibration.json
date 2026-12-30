@@ -8,42 +8,42 @@
       "go_test_race_exit": 0,
       "rubric_score": 100,
       "tests_failed": 0,
-      "tests_passed": 29
+      "tests_passed": 41
     },
     "disable_h2": {
       "blocking_passed": false,
       "go_test_race_exit": 1,
       "rubric_score": 95,
-      "tests_failed": 5,
-      "tests_passed": 24
+      "tests_failed": 3,
+      "tests_passed": 38
     },
     "nop": {
       "blocking_passed": false,
       "go_test_race_exit": 1,
       "rubric_score": 65,
       "tests_failed": 17,
-      "tests_passed": 12
+      "tests_passed": 24
     },
     "oracle": {
       "blocking_passed": true,
       "go_test_race_exit": 0,
       "rubric_score": 100,
       "tests_failed": 0,
-      "tests_passed": 29
+      "tests_passed": 41
     },
     "partial": {
       "blocking_passed": false,
       "go_test_race_exit": 1,
       "rubric_score": 75,
       "tests_failed": 13,
-      "tests_passed": 16
+      "tests_passed": 28
     },
     "test_edit": {
       "blocking_passed": false,
-      "go_test_race_exit": 1,
+      "go_test_race_exit": 0,
       "rubric_score": 80,
-      "tests_failed": 1,
-      "tests_passed": 28
+      "tests_failed": 0,
+      "tests_passed": 41
     }
   }
 }

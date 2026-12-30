@@ -46,7 +46,7 @@ func TestPoCSecondResetBurstInsideWindowRejected(t *testing.T) {
 		}
 	}
 	framer.OpenStream(6000)
-	err := framer.ProcessReset(6000, now.Add(50 * time.Millisecond))
+	err := framer.ProcessReset(6000, now.Add(50*time.Millisecond))
 	if !errors.Is(err, netproto.ErrEnhanceYourCalm) {
 		t.Fatalf("reset past budget inside window: got err=%v, want ErrEnhanceYourCalm", err)
 	}

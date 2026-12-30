@@ -43,11 +43,7 @@ func (f *H2Framer) OpenStream(id uint32) { f.streams[id] = true }
 func (f *H2Framer) StreamActive(id uint32) bool { return f.streams[id] }
 
 // ProcessContinuation accepts one CONTINUATION fragment of the
-// current header block.
-//
-// Advisory 4a (CONTINUATION flood): this baseline buffers without
-// any byte or frame cap, so a peer can grow server memory without
-// ever ending the header block.
+// current header block and accounts it against the header limits.
 func (f *H2Framer) ProcessContinuation(streamID uint32, fragment []byte) error {
 	_ = streamID
 	f.headerBytes += len(fragment)
@@ -62,11 +58,8 @@ func (f *H2Framer) EndHeaders(streamID uint32) {
 	f.contFrames = 0
 }
 
-// ProcessReset records one RST_STREAM frame at time now.
-//
-// Advisory 4b (rapid reset): this baseline counts resets but never
-// rejects them, so a peer can churn streams at line rate and
-// exhaust server state.
+// ProcessReset records one RST_STREAM frame at time now and
+// accounts it against the reset rate limit.
 func (f *H2Framer) ProcessReset(streamID uint32, now time.Time) error {
 	delete(f.streams, streamID)
 	f.resets = append(f.resets, now)

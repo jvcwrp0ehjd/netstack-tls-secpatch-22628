@@ -80,7 +80,7 @@ is no network, disk, or subprocess surface in the library.
 ## Negative controls and what each one proves
 
 - Empty patch: proves the PoC suite actually detects the planted
-  vulnerabilities; 17 of 29 checks fail on the baseline (12 pass).
+  vulnerabilities; 17 of 41 checks fail on the baseline (24 pass).
 - Partial fix (record layer only): proves the advisories are coupled
   in grading; fixing one of four still leaves the blocking gate shut.
 - Disable-H2: proves availability is graded, not only rejection;
@@ -91,7 +91,9 @@ is no network, disk, or subprocess surface in the library.
 
 ## Out of scope
 
-Real socket I/O, certificate validation, key schedule derivation,
-HPACK or QPACK decoding, flow-control windows, and kernel or
-container isolation are intentionally excluded by the bid. The
-library models the four wire invariants above and nothing else.
+Real socket I/O, certificate validation, QPACK decoding, and
+kernel or container isolation are intentionally excluded. Key
+schedule derivation, HPACK table accounting and flow-control
+windows are modelled as supporting machinery; the graded behavior
+is the four wire invariants above plus the module behavior pinned
+by the module tests.

@@ -1,6 +1,6 @@
 id = "netstack-tls-secpatch-22628"
 name = "netstack_tls_secpatch_22628"
-title = "B6 Security Patching: TLS 1.3 record/handshake and HTTP/2 framing guards (Go 1.23)"
+title = "B6 Security Patching: TLS 1.3 record/handshake and HTTP/2 framing guards (Go 1.23), version 3.0.0"
 category = "security"
 difficulty = "expert"
 seed = 722628
@@ -12,6 +12,7 @@ timeout_seconds = 3600
 [environment]
 dockerfile = "Dockerfile"
 compose = "docker-compose.yml"
+compose_service = "solve"
 network = "none"
 workdir = "/workspace"
 cpus = 2
@@ -33,10 +34,5 @@ blocking_criteria = "rubric/blocking_criteria.json"
 evaluator = "rubric/evaluate.py"
 
 [edit_scope]
-allowed = [
-  "environment/netproto/record_layer.go",
-  "environment/netproto/handshake_fsm.go",
-  "environment/netproto/ticket_replay.go",
-  "environment/netproto/h2_framer.go",
-]
+allowed = ["environment/netproto/*.go"]
 read_only = ["tests/", "rubric/", "task.yaml", "task.toml", "instruction.md"]

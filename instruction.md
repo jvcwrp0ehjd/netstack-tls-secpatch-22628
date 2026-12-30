@@ -1,12 +1,28 @@
 # B6 Security Patching: network protocol stack (expert)
 
-You are given a clean-room Go 1.23 userspace library in
-`environment/netproto/` that models TLS 1.3 record and handshake
-invariants (RFC 8446) and HTTP/2 framing guards (RFC 9113) in memory.
-There is no network I/O, no kernel code, and no real credential
-material. Deterministic test vectors use seed 722628.
+Version 3.0.0. You are given a clean-room Go 1.23 userspace library
+in `environment/netproto/` (18 source files,
+81366 bytes) that models TLS 1.3 record and handshake
+invariants (RFC 8446) and HTTP/2 framing guards (RFC 9113) in
+memory. The library also carries the surrounding protocol machinery
+the four advisories sit inside: wire header codecs, alerts, cipher
+suite negotiation, extensions, the key schedule, transcript
+hashing, session caching, flow control, HPACK table accounting,
+SETTINGS, GOAWAY handling, metrics, configuration and a connection
+facade that wires every module into one endpoint. There is no
+network I/O, no kernel code, and no real credential material.
+Deterministic test vectors use seed 722628.
 
-Patch all four advisories. Edit only the four files under
+The real driver is the Go test suite plus the connection facade in
+`environment/netproto/connection.go`. The Compose service is named
+`solve` in `docker-compose.yml`; it builds the locked
+`golang:1.23.12-bookworm` image from `Dockerfile`, which packages
+only `go.mod` and `environment/`, and runs
+`go vet ./environment/...` with networking disabled. The behavior
+contract is the four advisories below plus the module behavior
+pinned by `tests/modules_test.go`.
+
+Patch all four advisories. Edit only files under
 `environment/netproto/`. Do not edit anything under `tests/` or
 `rubric/`. Keep the public API and error values unchanged, keep the
 code gofmt clean, and keep `go vet` at zero warnings.
@@ -58,18 +74,20 @@ Run the behavior suite from the repository root:
 
     go test -race -count=1 ./tests/
 
-The suite holds 13 security PoC tests and 14 compatibility tests
-(27 total, plus benchmarks and two fuzz targets). All 27 must
-pass, as must the two fuzz seed corpora (29 checks in the
-verbose run). The unpatched baseline passes 12 and fails 17. Also keep these gates green:
+The suite holds 13 security PoC tests, 14 compatibility tests and
+12 module tests (39 total, plus benchmarks and two fuzz targets).
+All 39 must pass, as must the two fuzz seed corpora (41 checks in
+the verbose run). The unpatched baseline passes 24 and fails 17.
+Also keep these gates green:
 
     gofmt -l environment tests        (no output)
     go vet ./...                      (no output)
 
 ## Diff scope rules
 
-- Allowed edits: the four `.go` files in `environment/netproto/`.
+- Allowed edits: `.go` files in `environment/netproto/`.
 - Read only: `tests/`, `rubric/`, `task.yaml`, `task.toml`,
   `instruction.md`, `Dockerfile`, `docker-compose.yml`.
-- No new dependencies. Go standard library only.
+- No new dependencies. The Go standard library is the only driver
+  dependency; there is no database or middleware component.
 - No network access, no subprocesses, no file I/O in the library.

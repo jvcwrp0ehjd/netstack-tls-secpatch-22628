@@ -1,12 +1,12 @@
 variant: disable_h2
 patch: audit/negatives/disable_h2.patch
 patch_apply_exit: 0
-gofmt_unformatted_files: tests/extra_coverage_test.go
+gofmt_unformatted_files: none
 go_vet_exit: 0
 go_test_race_exit: 1
-tests_passed: 24
-tests_failed: 5
-failed_tests: TestCompatNormalHeaderBlockAccepted,TestCompatFewResetsAccepted,TestCompatResetsAfterWindowAccepted,TestPoCSecondResetBurstInsideWindowRejected,TestCompatSecondHeaderBlockAfterEndHeadersAccepted
+tests_passed: 38
+tests_failed: 3
+failed_tests: TestCompatNormalHeaderBlockAccepted,TestCompatSecondHeaderBlockAfterEndHeadersAccepted,TestModuleConnectionFacade
 rubric_score: 95
 rubric_blocking_passed: false
 --- go test -race -v output (durations masked) ---
@@ -30,18 +30,15 @@ rubric_blocking_passed: false
     compat_test.go:88: normal continuation 0 rejected: http2 error enhance_your_calm: header or reset flood
 --- FAIL: TestCompatNormalHeaderBlockAccepted (T)
 === RUN   TestCompatFewResetsAccepted
-    compat_test.go:104: reset 0 of 10 rejected: http2 error enhance_your_calm: header or reset flood
---- FAIL: TestCompatFewResetsAccepted (T)
+--- PASS: TestCompatFewResetsAccepted (T)
 === RUN   TestCompatResetsAfterWindowAccepted
-    compat_test.go:116: reset 0 inside budget rejected: http2 error enhance_your_calm: header or reset flood
---- FAIL: TestCompatResetsAfterWindowAccepted (T)
+--- PASS: TestCompatResetsAfterWindowAccepted (T)
 === RUN   TestPoCCumulativeRecordOverflowRejected
 --- PASS: TestPoCCumulativeRecordOverflowRejected (T)
 === RUN   TestPoCMACWrongKeyAndEmptyTranscriptRejected
 --- PASS: TestPoCMACWrongKeyAndEmptyTranscriptRejected (T)
 === RUN   TestPoCSecondResetBurstInsideWindowRejected
-    extra_coverage_test.go:45: reset 0 inside budget rejected: http2 error enhance_your_calm: header or reset flood
---- FAIL: TestPoCSecondResetBurstInsideWindowRejected (T)
+--- PASS: TestPoCSecondResetBurstInsideWindowRejected (T)
 === RUN   TestCompatDistinctTicketsBothAccepted
 --- PASS: TestCompatDistinctTicketsBothAccepted (T)
 === RUN   TestCompatSecondHeaderBlockAfterEndHeadersAccepted
@@ -49,6 +46,31 @@ rubric_blocking_passed: false
 --- FAIL: TestCompatSecondHeaderBlockAfterEndHeadersAccepted (T)
 === RUN   TestCompatPlaintextHandshakeSequenceAccepted
 --- PASS: TestCompatPlaintextHandshakeSequenceAccepted (T)
+=== RUN   TestModuleWireHeadersRoundTrip
+--- PASS: TestModuleWireHeadersRoundTrip (T)
+=== RUN   TestModuleAlertRoundTrip
+--- PASS: TestModuleAlertRoundTrip (T)
+=== RUN   TestModuleCipherSuiteSelection
+--- PASS: TestModuleCipherSuiteSelection (T)
+=== RUN   TestModuleExtensionsRoundTrip
+--- PASS: TestModuleExtensionsRoundTrip (T)
+=== RUN   TestModuleKeyScheduleDerivation
+--- PASS: TestModuleKeyScheduleDerivation (T)
+=== RUN   TestModuleTranscriptClone
+--- PASS: TestModuleTranscriptClone (T)
+=== RUN   TestModuleSessionCacheEviction
+--- PASS: TestModuleSessionCacheEviction (T)
+=== RUN   TestModuleFlowControlWindows
+--- PASS: TestModuleFlowControlWindows (T)
+=== RUN   TestModuleHPACKTableAndIntegers
+--- PASS: TestModuleHPACKTableAndIntegers (T)
+=== RUN   TestModuleSettingsRoundTrip
+--- PASS: TestModuleSettingsRoundTrip (T)
+=== RUN   TestModuleGoAwayAndPing
+--- PASS: TestModuleGoAwayAndPing (T)
+=== RUN   TestModuleConnectionFacade
+    modules_test.go:346: headers frame: http2 error enhance_your_calm: header or reset flood
+--- FAIL: TestModuleConnectionFacade (T)
 === RUN   TestPoCRecordOverflowRejected
 --- PASS: TestPoCRecordOverflowRejected (T)
 === RUN   TestPoCPlaintextAlertSmugglingRejected

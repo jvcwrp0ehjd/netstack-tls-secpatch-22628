@@ -48,13 +48,8 @@ func (r *RecordLayer) Buffered() int { return len(r.buf) }
 func (r *RecordLayer) Reset() { r.buf = r.buf[:0] }
 
 // ProcessRecord accepts one inbound record fragment and appends its
-// payload to the reassembly buffer.
-//
-// Advisory 1 (record overflow and smuggling): this baseline accepts
-// fragments of any size and accepts plaintext alert records even
-// after encryption has started, so a peer can exhaust memory with a
-// single oversized fragment or smuggle a plaintext alert into a
-// protected stream.
+// payload to the reassembly buffer. Fragment size and alert
+// handling follow the record rules in the task instruction.
 func (r *RecordLayer) ProcessRecord(contentType byte, fragment []byte) error {
 	_ = contentType
 	r.buf = append(r.buf, fragment...)

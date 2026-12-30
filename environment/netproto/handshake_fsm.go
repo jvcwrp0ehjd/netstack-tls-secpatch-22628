@@ -26,11 +26,8 @@ var (
 )
 
 // CheckServerRandom validates the server random value against the
-// negotiated version.
-//
-// Advisory 2a (downgrade): this baseline ignores the downgrade
-// sentinels entirely, so an active attacker can force a weaker
-// version without detection.
+// negotiated version, including the sentinel bytes described in
+// RFC 8446 section 4.1.3.
 func CheckServerRandom(negotiated uint16, serverRandom [32]byte) error {
 	_ = negotiated
 	_ = serverRandom
@@ -53,12 +50,8 @@ func FinishedMAC(key []byte, chunks [][]byte) []byte {
 	return mac.Sum(nil)
 }
 
-// VerifyFinishedMAC checks a peer Finished MAC.
-//
-// Advisory 2b (MAC timing and partial transcript): this baseline
-// MACs only the first transcript chunk, so later handshake messages
-// are unauthenticated, and it compares with bytes.Equal, which
-// returns at the first differing byte and leaks timing.
+// VerifyFinishedMAC checks a peer Finished MAC against the
+// transcript chunks supplied by the caller.
 func VerifyFinishedMAC(key []byte, chunks [][]byte, provided []byte) bool {
 	if len(chunks) == 0 {
 		return false

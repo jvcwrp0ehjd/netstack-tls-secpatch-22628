@@ -34,13 +34,13 @@ scope_no_test_edits. Behavior is graded separately by
 
 ## Calibration table (measured, audit/rubric_calibration.json)
 
-- oracle reference: 29 passed, 0 failed, score 100, gate open.
-- alt_impl: 29 passed, 0 failed, score 100, gate open.
-- nop empty patch: 12 passed, 17 failed, score 65, gate closed.
-- partial record-only fix: 16 passed, 13 failed, score 75, closed.
-- disable_h2 stub: 24 passed, 5 failed, score 95, gate closed
+- oracle reference: 41 passed, 0 failed, score 100, gate open.
+- alt_impl: 41 passed, 0 failed, score 100, gate open.
+- nop empty patch: 24 passed, 17 failed, score 65, gate closed.
+- partial record-only fix: 28 passed, 13 failed, score 75, closed.
+- disable_h2 stub: 38 passed, 3 failed, score 95, gate closed
   because the h2 blocking check is false.
-- test_edit control: 28 passed, 1 failed, score 80, gate closed
+- test_edit control: 41 passed, 0 failed, score 80, gate closed
   because the edit-scope checks are false.
 
 The disable_h2 row is the important calibration case: a high numeric

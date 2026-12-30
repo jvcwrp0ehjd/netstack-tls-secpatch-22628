@@ -86,14 +86,16 @@ def main() -> int:
         and "maxAge" in ticket and "skew" in ticket
         and ticket.count("ErrTicketExpired") >= 2
     )
+    h2_compact = re.sub(r"\s+", "", h2)
     checks["h2_flood_caps"] = (
-        ("headerBytes+len(fragment) > MaxHeaderBlockBytes" in h2
-         or "block.bytes+len(fragment) > MaxHeaderBlockBytes" in h2)
-        and ("contFrames+1 > MaxContinuationFrames" in h2
-             or "block.frames+1 > MaxContinuationFrames" in h2)
-        and ("len(f.resets)+1 > MaxResetsPerWindow" in h2
-             or "f.tokens < 1" in h2)
+        "MaxHeaderBlockBytes" in h2
+        and "MaxContinuationFrames" in h2
+        and "MaxResetsPerWindow" in h2
+        and ("ErrEnhanceYourCalm" in h2)
         and h2.count("ErrEnhanceYourCalm") >= 3
+        and ">MaxHeaderBlockBytes" in h2_compact
+        and ">MaxContinuationFrames" in h2_compact
+        and "iftrue||" not in h2_compact
     )
 
     # Test quality pillar (20 points).
@@ -113,15 +115,22 @@ def main() -> int:
         checks["scope_netproto_only"] = True
         checks["scope_no_test_edits"] = True
 
-    # Code style pillar (20 points).
-    all_src = "\n".join(sources.values())
+    # Code style pillar (20 points). Style is checked across every
+    # netproto source file so new modules cannot hide violations.
+    netproto_dir = target / "environment" / "netproto"
+    every_src = []
+    if netproto_dir.is_dir():
+        for path in sorted(netproto_dir.glob("*.go")):
+            every_src.append(path.read_text(encoding="utf-8"))
+    all_src = "\n".join(every_src or list(sources.values()))
     checks["style_package_doc"] = "Package netproto" in record and "722628" in record
     checks["style_no_trailing_ws"] = not re.search(r"[ \t]+$", all_src, re.M)
+    style_srcs = every_src or list(sources.values())
     checks["style_final_newline"] = all(
-        src.endswith("\n") for src in sources.values() if src
+        src.endswith("\n") for src in style_srcs if src
     )
     checks["style_line_length"] = all(
-        len(line) <= 120 for src in sources.values() for line in src.splitlines()
+        len(line) <= 120 for src in style_srcs for line in src.splitlines()
     )
 
     points = {

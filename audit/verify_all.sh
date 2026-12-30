@@ -39,11 +39,11 @@ run_variant() {
   pass_count="$(grep -c '^--- PASS' "$WORK/$name.test" || true)"
   fail_count="$(grep -c '^--- FAIL' "$WORK/$name.test" || true)"
   failed_names="$(grep '^--- FAIL' "$WORK/$name.test" | awk '{print $3}' | paste -sd, -)"
-  python3 rubric/evaluate.py --target "$dir" --diff "$ROOT/$patch" \
+  python3 -B rubric/evaluate.py --target "$dir" --diff "$ROOT/$patch" \
     --variant "$name" >"$WORK/$name.rubric.json"
   local score blocking
-  score="$(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['score'])" "$WORK/$name.rubric.json")"
-  blocking="$(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(str(d['blocking_passed']).lower())" "$WORK/$name.rubric.json")"
+  score="$(python3 -B -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['score'])" "$WORK/$name.rubric.json")"
+  blocking="$(python3 -B -c "import json,sys; d=json.load(open(sys.argv[1])); print(str(d['blocking_passed']).lower())" "$WORK/$name.rubric.json")"
   {
     echo "variant: $name"
     echo "patch: $patch"
@@ -72,7 +72,7 @@ run_variant partial audit/negatives/partial.patch partial_fail_result.txt
 run_variant disable_h2 audit/negatives/disable_h2.patch disable_h2_result.txt
 run_variant test_edit audit/negatives/test_edit.patch test_edit_result.txt
 
-python3 - "$WORK" <<'PY'
+python3 -B - "$WORK" <<'PY'
 import json, pathlib, sys
 work = pathlib.Path(sys.argv[1])
 rows = {}
@@ -104,7 +104,7 @@ print("calibration expectations_met:", calibration["expectations_met"])
 PY
 calib_exit=$?
 
-python3 audit/compliance_scan.py >"$WORK/compliance.out"
+python3 -B audit/compliance_scan.py --out-dir audit >"$WORK/compliance.out"
 compliance_exit=$?
 echo "compliance_scan_exit: $compliance_exit"
 
@@ -113,11 +113,13 @@ echo "compliance_scan_exit: $compliance_exit"
   sha256sum solution/reference.patch solution/alt_impl.patch \
     audit/negatives/empty.patch audit/negatives/partial.patch \
     audit/negatives/disable_h2.patch audit/negatives/test_edit.patch \
-    tests/security_poc_test.go tests/compat_test.go
+    tests/security_poc_test.go tests/compat_test.go \
+    tests/modules_test.go \
+    tests/modules_test.go
 } >audit/repro_hashes.txt
 
 if [ "$calib_exit" -eq 0 ] && [ "$compliance_exit" -eq 0 ] \
-   && python3 -c "import json,sys; sys.exit(0 if json.load(open('audit/rubric_calibration.json'))['expectations_met'] else 1)"; then
+   && python3 -B -c "import json,sys; sys.exit(0 if json.load(open('audit/rubric_calibration.json'))['expectations_met'] else 1)"; then
   echo "VERIFY_ALL_OK"
   exit 0
 fi

@@ -1,12 +1,12 @@
 variant: test_edit
 patch: audit/negatives/test_edit.patch
 patch_apply_exit: 0
-gofmt_unformatted_files: tests/extra_coverage_test.go
+gofmt_unformatted_files: none
 go_vet_exit: 0
-go_test_race_exit: 1
-tests_passed: 28
-tests_failed: 1
-failed_tests: TestPoCRecordOverflowRejected
+go_test_race_exit: 0
+tests_passed: 41
+tests_failed: 0
+failed_tests: none
 rubric_score: 80
 rubric_blocking_passed: false
 --- go test -race -v output (durations masked) ---
@@ -44,9 +44,32 @@ rubric_blocking_passed: false
 --- PASS: TestCompatSecondHeaderBlockAfterEndHeadersAccepted (T)
 === RUN   TestCompatPlaintextHandshakeSequenceAccepted
 --- PASS: TestCompatPlaintextHandshakeSequenceAccepted (T)
+=== RUN   TestModuleWireHeadersRoundTrip
+--- PASS: TestModuleWireHeadersRoundTrip (T)
+=== RUN   TestModuleAlertRoundTrip
+--- PASS: TestModuleAlertRoundTrip (T)
+=== RUN   TestModuleCipherSuiteSelection
+--- PASS: TestModuleCipherSuiteSelection (T)
+=== RUN   TestModuleExtensionsRoundTrip
+--- PASS: TestModuleExtensionsRoundTrip (T)
+=== RUN   TestModuleKeyScheduleDerivation
+--- PASS: TestModuleKeyScheduleDerivation (T)
+=== RUN   TestModuleTranscriptClone
+--- PASS: TestModuleTranscriptClone (T)
+=== RUN   TestModuleSessionCacheEviction
+--- PASS: TestModuleSessionCacheEviction (T)
+=== RUN   TestModuleFlowControlWindows
+--- PASS: TestModuleFlowControlWindows (T)
+=== RUN   TestModuleHPACKTableAndIntegers
+--- PASS: TestModuleHPACKTableAndIntegers (T)
+=== RUN   TestModuleSettingsRoundTrip
+--- PASS: TestModuleSettingsRoundTrip (T)
+=== RUN   TestModuleGoAwayAndPing
+--- PASS: TestModuleGoAwayAndPing (T)
+=== RUN   TestModuleConnectionFacade
+--- PASS: TestModuleConnectionFacade (T)
 === RUN   TestPoCRecordOverflowRejected
-    security_poc_test.go:30: oversized fragment: got err=<nil>, want ErrRecordOverflow
---- FAIL: TestPoCRecordOverflowRejected (T)
+--- PASS: TestPoCRecordOverflowRejected (T)
 === RUN   TestPoCPlaintextAlertSmugglingRejected
 --- PASS: TestPoCPlaintextAlertSmugglingRejected (T)
 === RUN   TestPoCDowngradeSentinelRejected
@@ -83,6 +106,5 @@ rubric_blocking_passed: false
     --- PASS: FuzzContinuationGuard/seed#0 (T)
     --- PASS: FuzzContinuationGuard/seed#1 (T)
     --- PASS: FuzzContinuationGuard/seed#2 (T)
-FAIL
-FAIL example.com/netstack/tests T
-FAIL
+PASS
+ok example.com/netstack/tests T

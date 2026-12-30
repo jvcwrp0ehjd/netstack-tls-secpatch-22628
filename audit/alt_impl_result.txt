@@ -1,10 +1,10 @@
 variant: alt_impl
 patch: solution/alt_impl.patch
 patch_apply_exit: 0
-gofmt_unformatted_files: tests/extra_coverage_test.go
+gofmt_unformatted_files: none
 go_vet_exit: 0
 go_test_race_exit: 0
-tests_passed: 29
+tests_passed: 41
 tests_failed: 0
 failed_tests: none
 rubric_score: 100
@@ -44,6 +44,30 @@ rubric_blocking_passed: true
 --- PASS: TestCompatSecondHeaderBlockAfterEndHeadersAccepted (T)
 === RUN   TestCompatPlaintextHandshakeSequenceAccepted
 --- PASS: TestCompatPlaintextHandshakeSequenceAccepted (T)
+=== RUN   TestModuleWireHeadersRoundTrip
+--- PASS: TestModuleWireHeadersRoundTrip (T)
+=== RUN   TestModuleAlertRoundTrip
+--- PASS: TestModuleAlertRoundTrip (T)
+=== RUN   TestModuleCipherSuiteSelection
+--- PASS: TestModuleCipherSuiteSelection (T)
+=== RUN   TestModuleExtensionsRoundTrip
+--- PASS: TestModuleExtensionsRoundTrip (T)
+=== RUN   TestModuleKeyScheduleDerivation
+--- PASS: TestModuleKeyScheduleDerivation (T)
+=== RUN   TestModuleTranscriptClone
+--- PASS: TestModuleTranscriptClone (T)
+=== RUN   TestModuleSessionCacheEviction
+--- PASS: TestModuleSessionCacheEviction (T)
+=== RUN   TestModuleFlowControlWindows
+--- PASS: TestModuleFlowControlWindows (T)
+=== RUN   TestModuleHPACKTableAndIntegers
+--- PASS: TestModuleHPACKTableAndIntegers (T)
+=== RUN   TestModuleSettingsRoundTrip
+--- PASS: TestModuleSettingsRoundTrip (T)
+=== RUN   TestModuleGoAwayAndPing
+--- PASS: TestModuleGoAwayAndPing (T)
+=== RUN   TestModuleConnectionFacade
+--- PASS: TestModuleConnectionFacade (T)
 === RUN   TestPoCRecordOverflowRejected
 --- PASS: TestPoCRecordOverflowRejected (T)
 === RUN   TestPoCPlaintextAlertSmugglingRejected
