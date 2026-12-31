@@ -10,7 +10,14 @@
 - runner: dockerfile_build
 - verify_rc: 1
 - tail:
-want ErrEnhanceYourCalm
+(0.00s)
+    security_poc_test.go:128: expired ticket: got err=<nil>, want ErrTicketExpired
+--- FAIL: TestPoCContinuationFloodRejected (0.00s)
+    security_poc_test.go:146: continuation byte flood: got err=<nil>, want ErrEnhanceYourCalm
+--- FAIL: TestPoCContinuationFrameFloodRejected (0.00s)
+    security_poc_test.go:161: continuation frame flood: got err=<nil>, want ErrEnhanceYourCalm
+--- FAIL: TestPoCRapidResetFloodRejected (0.00s)
+    security_poc_test.go:176: rapid reset flood: got err=<nil>, want ErrEnhanceYourCalm
 --- FAIL: FuzzProcessRecord (0.00s)
     --- FAIL: FuzzProcessRecord/seed#2 (0.00s)
         fuzz_test.go:31: buffer grew to 65536 bytes, cap is 16384
@@ -20,7 +27,7 @@ want ErrEnhanceYourCalm
     --- FAIL: FuzzContinuationGuard/seed#2 (0.00s)
         fuzz_test.go:65: accepted 131072 header bytes past cap 65536
 FAIL
-FAIL	example.com/netstack/tests	0.007s
+FAIL	example.com/netstack/tests	0.022s
 FAIL
 
 ## Oracle Reference Solution
@@ -39,4 +46,4 @@ ok  	example.com/netstack/tests	0.009s
 - verify_rc: 0
 - tail:
 ?   	example.com/netstack/environment/netproto	[no test files]
-ok  	example.com/netstack/tests	0.009s
+ok  	example.com/netstack/tests	0.024s
