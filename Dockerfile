@@ -4,7 +4,7 @@ WORKDIR /workspace
 
 ENV GOFLAGS=-mod=mod \
     GOPROXY=off \
-    CGO_ENABLED=0
+    CGO_ENABLED=1
 
 COPY go.mod ./
 COPY environment ./environment

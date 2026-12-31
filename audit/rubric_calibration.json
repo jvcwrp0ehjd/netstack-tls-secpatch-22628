@@ -20,7 +20,7 @@
     "nop": {
       "blocking_passed": false,
       "go_test_race_exit": 1,
-      "rubric_score": 65,
+      "rubric_score": 60,
       "tests_failed": 17,
       "tests_passed": 24
     },
@@ -34,7 +34,7 @@
     "partial": {
       "blocking_passed": false,
       "go_test_race_exit": 1,
-      "rubric_score": 75,
+      "rubric_score": 70,
       "tests_failed": 13,
       "tests_passed": 28
     },

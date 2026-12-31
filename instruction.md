@@ -34,7 +34,12 @@ alert records after encryption has started. Enforce the RFC 8446
 16384 byte fragment cap with `ErrRecordOverflow`, reject plaintext
 alerts once `SetEncrypted(true)` was called with
 `ErrUnexpectedMessage`, and clear the reassembly buffer on either
-rejection so no partial payload survives.
+rejection so no partial payload survives. The cap is cumulative
+across the reassembly buffer, not per fragment: whenever
+`len(r.buf)+len(fragment) > 16384` the record must be rejected with
+`ErrRecordOverflow` and the buffered bytes cleared, so many small
+fragments cannot reassemble into an oversized payload. A cumulative
+total of exactly 16384 bytes stays legal.
 
 ## Advisory 2: downgrade sentinel and MAC timing (handshake_fsm.go)
 

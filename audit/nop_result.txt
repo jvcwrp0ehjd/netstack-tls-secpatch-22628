@@ -7,7 +7,7 @@ go_test_race_exit: 1
 tests_passed: 24
 tests_failed: 17
 failed_tests: TestCompatFullTranscriptMACAccepted,TestCompatFreshTicketAcceptedOnce,TestPoCCumulativeRecordOverflowRejected,TestPoCSecondResetBurstInsideWindowRejected,TestCompatDistinctTicketsBothAccepted,TestPoCRecordOverflowRejected,TestPoCPlaintextAlertSmugglingRejected,TestPoCDowngradeSentinelRejected,TestPoCPartialTranscriptMACRejected,TestPoCTicketReplaySequentialRejected,TestPoCTicketReplayConcurrentExactlyOneAccept,TestPoCTicketAgeWindowEnforced,TestPoCContinuationFloodRejected,TestPoCContinuationFrameFloodRejected,TestPoCRapidResetFloodRejected,FuzzProcessRecord,FuzzContinuationGuard
-rubric_score: 65
+rubric_score: 60
 rubric_blocking_passed: false
 --- go test -race -v output (durations masked) ---
 === RUN   TestCompatMaxSizeRecordAccepted

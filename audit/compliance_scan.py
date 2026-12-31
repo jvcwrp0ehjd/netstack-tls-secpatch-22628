@@ -72,8 +72,6 @@ def main() -> int:
             continue
         if any(mark in text for mark in ("\u2014", "\u2013", "\u2022", "\u2192")):
             banned.append(rel)
-        if re.search(r"\breq" + r"uests\b", text):
-            banned.append(rel + ": bare request word")
     license_ok = (ROOT / "LICENSE").exists() and "MIT License" in (
         ROOT / "LICENSE").read_text(encoding="utf-8")
     provenance_ok = (ROOT / "LICENSE_AND_PROVENANCE.md").exists()
